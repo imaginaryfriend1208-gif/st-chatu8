@@ -1,150 +1,150 @@
 <div id="ch-tab-video_assets">
-    <!-- 现代药丸分段式分类子导航 -->
+    <!-- Segmented category sub-navigation -->
     <div class="va-segmented-nav">
         <a href="#" class="va-sub-nav-pill st-chatu8-sub-nav-link active" data-asset-cat="all">
-            <i class="fa-solid fa-border-all"></i> 全部素材 <span class="va-nav-badge" id="va-badge-all">0</span>
+            <i class="fa-solid fa-border-all"></i> All Assets <span class="va-nav-badge" id="va-badge-all">0</span>
         </a>
         <a href="#" class="va-sub-nav-pill st-chatu8-sub-nav-link" data-asset-cat="character">
-            <i class="fa-solid fa-user"></i> 角色资产 <span class="va-nav-badge" id="va-badge-character">0</span>
+            <i class="fa-solid fa-user"></i> Characters <span class="va-nav-badge" id="va-badge-character">0</span>
         </a>
         <a href="#" class="va-sub-nav-pill st-chatu8-sub-nav-link" data-asset-cat="body_part">
-            <i class="fa-solid fa-hand"></i> 身体部位 <span class="va-nav-badge" id="va-badge-body_part">0</span>
+            <i class="fa-solid fa-hand"></i> Body Parts <span class="va-nav-badge" id="va-badge-body_part">0</span>
         </a>
         <a href="#" class="va-sub-nav-pill st-chatu8-sub-nav-link" data-asset-cat="scene">
-            <i class="fa-solid fa-mountain-sun"></i> 场景资产 <span class="va-nav-badge" id="va-badge-scene">0</span>
+            <i class="fa-solid fa-mountain-sun"></i> Scenes <span class="va-nav-badge" id="va-badge-scene">0</span>
         </a>
         <a href="#" class="va-sub-nav-pill st-chatu8-sub-nav-link" data-asset-cat="prop">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> 道具资产 <span class="va-nav-badge" id="va-badge-prop">0</span>
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Props <span class="va-nav-badge" id="va-badge-prop">0</span>
         </a>
         <a href="#" class="va-sub-nav-pill st-chatu8-sub-nav-link" data-asset-cat="pose">
-            <i class="fa-solid fa-person-walking"></i> 姿势资产 <span class="va-nav-badge" id="va-badge-pose">0</span>
+            <i class="fa-solid fa-person-walking"></i> Poses <span class="va-nav-badge" id="va-badge-pose">0</span>
         </a>
         <a href="#" class="va-sub-nav-pill st-chatu8-sub-nav-link" data-asset-cat="audio">
-            <i class="fa-solid fa-music"></i> 音频资产 <span class="va-nav-badge" id="va-badge-audio">0</span>
+            <i class="fa-solid fa-music"></i> Audio <span class="va-nav-badge" id="va-badge-audio">0</span>
         </a>
     </div>
 
-    <!-- 顶部现代化操作栏 -->
+    <!-- Top action bar -->
     <div class="va-action-bar">
         <div class="va-search-wrap">
             <i class="fa-solid fa-magnifying-glass va-search-icon"></i>
-            <input type="text" id="va-search-input" class="va-search-input" placeholder="搜索资产名称、fileid 或简介内容...">
-            <i class="fa-solid fa-circle-xmark va-search-clear" id="va-search-clear" title="清空搜索"></i>
+            <input type="text" id="va-search-input" class="va-search-input" placeholder="Search asset name, fileid, or description...">
+            <i class="fa-solid fa-circle-xmark va-search-clear" id="va-search-clear" title="Clear search"></i>
         </div>
         <div class="va-action-buttons">
-            <!-- 隐私模式切换开关 -->
-            <button type="button" class="va-btn-privacy active" id="va-btn-privacy-toggle" title="点击切换全局磨砂隐私模式">
-                <i class="fa-solid fa-eye-slash"></i> <span>隐私模式: 已开启</span>
+            <!-- Privacy mode toggle -->
+            <button type="button" class="va-btn-privacy active" id="va-btn-privacy-toggle" title="Toggle global frosted privacy mode">
+                <i class="fa-solid fa-eye-slash"></i> <span>Privacy Mode: On</span>
             </button>
-            <button type="button" class="va-btn-primary" id="va-btn-merge" title="在画板中自由拼接/排版并生成独立图片">
-                <i class="fa-solid fa-object-group"></i> 图片合成
+            <button type="button" class="va-btn-primary" id="va-btn-merge" title="Freely arrange and merge images on a canvas into a single image">
+                <i class="fa-solid fa-object-group"></i> Image Merger
             </button>
-            <button type="button" class="va-btn-primary" id="va-btn-extract-frame" title="上传视频并精准截取指定帧作为超高清图片资产">
-                <i class="fa-solid fa-camera-retro"></i> 截图提取
+            <button type="button" class="va-btn-primary" id="va-btn-extract-frame" title="Upload a video and extract an exact frame as an HD image asset">
+                <i class="fa-solid fa-camera-retro"></i> Frame Extractor
             </button>
             <button type="button" class="va-btn-primary" id="va-btn-new">
-                <i class="fa-solid fa-plus"></i> 新增资产
+                <i class="fa-solid fa-plus"></i> New Asset
             </button>
-            <button type="button" class="va-btn-secondary" id="va-btn-export" title="导出资产完整包 (含关联素材图片及配置)">
-                <i class="fa-solid fa-file-export"></i> 导出资产
+            <button type="button" class="va-btn-secondary" id="va-btn-export" title="Export full asset package (including media files and config)">
+                <i class="fa-solid fa-file-export"></i> Export Assets
             </button>
-            <button type="button" class="va-btn-secondary" id="va-btn-import" title="导入资产包 (.zip / .json，支持带图恢复)">
-                <i class="fa-solid fa-file-import"></i> 导入资产
+            <button type="button" class="va-btn-secondary" id="va-btn-import" title="Import asset package (.zip / .json with media restore)">
+                <i class="fa-solid fa-file-import"></i> Import Assets
             </button>
             <input type="file" id="va-import-file-input" accept=".zip,.json" style="display: none;">
         </div>
     </div>
 
-    <!-- 资产宏与使用提示 (可折叠现代化组件) -->
+    <!-- Asset macros and usage guide (collapsible) -->
     <details class="va-macro-collapse">
         <summary class="va-macro-summary">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-lightbulb" style="color: var(--st-chatu8-accent-primary, #6366f1);"></i>
-                <span><b>提示词宏使用说明</b>（点击展开查看 <code>{{视频资产}}</code> 及分类宏）</span>
+                <span><b>Prompt Macro Guide</b> (Click to view <code>{{视频资产}}</code> and category macros)</span>
             </div>
             <i class="fa-solid fa-chevron-down va-macro-chevron"></i>
         </summary>
         <div class="va-macro-body">
             <p style="margin: 0 0 6px 0; font-size: 12px; color: var(--st-chatu8-text-secondary);">
-                已启用的素材将在 LLM 提示词中自动注入其 <b>fileid</b> 与 <b>简介说明</b>。您可以在提示词预设或发送内容中填入以下宏：
+                Enabled assets automatically inject their <b>fileid</b> and <b>description</b> into LLM prompts. You can insert the following macros in prompt presets or sent content:
             </p>
             <div class="va-macro-tags">
-                <span class="va-macro-tag"><code>{{视频资产}}</code> 包含全部启用分类</span>
-                <span class="va-macro-tag"><code>{{角色资产}}</code> 仅角色</span>
-                <span class="va-macro-tag"><code>{{身体部位}}</code> 仅身体部位</span>
-                <span class="va-macro-tag"><code>{{场景资产}}</code> 仅场景</span>
-                <span class="va-macro-tag"><code>{{道具资产}}</code> 仅道具</span>
-                <span class="va-macro-tag"><code>{{姿势资产}}</code> 仅姿势</span>
+                <span class="va-macro-tag"><code>{{视频资产}}</code> All enabled categories</span>
+                <span class="va-macro-tag"><code>{{角色资产}}</code> Characters only</span>
+                <span class="va-macro-tag"><code>{{身体部位}}</code> Body parts only</span>
+                <span class="va-macro-tag"><code>{{场景资产}}</code> Scenes only</span>
+                <span class="va-macro-tag"><code>{{道具资产}}</code> Props only</span>
+                <span class="va-macro-tag"><code>{{姿势资产}}</code> Poses only</span>
             </div>
         </div>
     </details>
 
-    <!-- 资产卡片网格列表 -->
+    <!-- Asset card grid -->
     <div id="va-asset-grid" class="va-asset-grid">
-        <!-- 动态渲染的现代资产卡片 -->
+        <!-- Dynamically rendered asset cards -->
     </div>
 
-    <!-- 精致空状态 -->
+    <!-- Empty state -->
     <div id="va-empty-hint" class="va-empty-state" style="display: none;">
         <div class="va-empty-icon-wrap">
             <i class="fa-regular fa-folder-open"></i>
         </div>
-        <div class="va-empty-title" id="va-empty-title">当前分类下暂无视频素材</div>
-        <div class="va-empty-subtitle" id="va-empty-subtitle">点击上方「新增资产」或「合并资产」开始添加您的第一份素材吧！</div>
+        <div class="va-empty-title" id="va-empty-title">No video assets in this category</div>
+        <div class="va-empty-subtitle" id="va-empty-subtitle">Click "New Asset" or "Image Merger" above to add your first asset!</div>
         <button type="button" class="va-btn-primary" id="va-btn-empty-add" style="margin-top: 8px;">
-            <i class="fa-solid fa-plus"></i> 立即新增素材
+            <i class="fa-solid fa-plus"></i> Add First Asset
         </button>
     </div>
 
-    <!-- 新增 / 编辑资产模态框 -->
+    <!-- Add / Edit Asset modal -->
     <div id="va-edit-modal" class="st-chatu8-modal-backdrop" style="display: none; z-index: 10050;">
         <div class="st-chatu8-modal-content" style="max-width: 540px; width: 92%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;">
             <div class="st-chatu8-modal-header" style="flex-shrink: 0;">
-                <h3 id="va-modal-title" style="margin: 0;"><i class="fa-solid fa-photo-film"></i> 编辑视频素材</h3>
+                <h3 id="va-modal-title" style="margin: 0;"><i class="fa-solid fa-photo-film"></i> Edit Video Asset</h3>
                 <span id="va-modal-close" class="st-chatu8-modal-close">&times;</span>
             </div>
             <div class="st-chatu8-modal-body" style="padding: 15px; overflow-y: auto; flex: 1; min-height: 0;">
                 <input type="hidden" id="va-input-id">
                 <input type="hidden" id="va-input-fileid">
 
-                <!-- 分类选择 -->
+                <!-- Category selection -->
                 <div class="st-chatu8-field">
-                    <label for="va-input-category">资产分类</label>
+                    <label for="va-input-category">Asset Category</label>
                     <select id="va-input-category" class="st-chatu8-select">
-                        <option value="character">👤 角色资产</option>
-                        <option value="body_part">✋ 身体部位资产</option>
-                        <option value="scene">🏞️ 场景资产</option>
-                        <option value="prop">🪄 道具资产</option>
-                        <option value="pose">🏃 姿势资产</option>
-                        <option value="audio">🎵 音频资产</option>
+                        <option value="character">👤 Character</option>
+                        <option value="body_part">✋ Body Part</option>
+                        <option value="scene">🏞️ Scene</option>
+                        <option value="prop">🪄 Prop</option>
+                        <option value="pose">🏃 Pose</option>
+                        <option value="audio">🎵 Audio</option>
                     </select>
                 </div>
 
-                <!-- 资产名称 -->
+                <!-- Asset name -->
                 <div class="st-chatu8-field">
-                    <label for="va-input-name">资产名称</label>
-                    <input type="text" id="va-input-name" class="st-chatu8-text-input" placeholder="例如: 女主角_持剑站姿 或 场景BGM_悠扬">
+                    <label for="va-input-name">Asset Name</label>
+                    <input type="text" id="va-input-name" class="st-chatu8-text-input" placeholder="e.g., Heroine_SwordPose or Scene_BGM_Calm">
                 </div>
 
                 <!-- FileID -->
                 <div class="st-chatu8-field">
-                    <label for="va-display-fileid">素材 FileID</label>
+                    <label for="va-display-fileid">Asset FileID</label>
                     <div style="display: flex; gap: 8px; flex: 1;">
-                        <input type="text" id="va-display-fileid" class="st-chatu8-text-input" placeholder="上传素材后自动生成" readonly style="opacity: 0.85;">
-                        <button type="button" class="st-chatu8-btn" id="va-btn-copy-fileid" title="复制 FileID" style="white-space: nowrap;">
+                        <input type="text" id="va-display-fileid" class="st-chatu8-text-input" placeholder="Auto-generated after upload" readonly style="opacity: 0.85;">
+                        <button type="button" class="st-chatu8-btn" id="va-btn-copy-fileid" title="Copy FileID" style="white-space: nowrap;">
                             <i class="fa-regular fa-copy"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- 媒体上传与预览 -->
+                <!-- Media upload & preview -->
                 <div class="st-chatu8-field-col" style="margin-top: 10px;">
-                    <label id="va-media-upload-label">素材媒体文件</label>
+                    <label id="va-media-upload-label">Asset Media File</label>
                     <div id="va-upload-dropzone" style="border: 2px dashed var(--SmartThemeBorderColor, #555); border-radius: 8px; padding: 12px; text-align: center; cursor: pointer; background: var(--SmartThemeBlurTintColor, rgba(0,0,0,0.1)); position: relative;">
                         <div id="va-preview-wrapper" style="display: none;">
                             <div id="va-preview-loading" style="display: none; padding: 20px;">
                                 <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; opacity: 0.6;"></i>
-                                <div style="font-size: 12px; margin-top: 6px; opacity: 0.7;">正在加载媒体...</div>
+                                <div style="font-size: 12px; margin-top: 6px; opacity: 0.7;">Loading media...</div>
                             </div>
                             <img id="va-image-preview" src="" style="display: none; max-height: 180px; max-width: 100%; object-fit: contain; border-radius: 6px;">
                             <div id="va-audio-preview-wrap" style="display: none; padding: 10px 0;">
@@ -152,28 +152,28 @@
                             </div>
                             <div style="margin-top: 8px;">
                                 <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-change-image">
-                                    <i class="fa-solid fa-arrow-rotate-right"></i> 更换文件
+                                    <i class="fa-solid fa-arrow-rotate-right"></i> Replace File
                                 </button>
                             </div>
                         </div>
                         <div id="va-upload-placeholder">
                             <i class="fa-solid fa-cloud-arrow-up" style="font-size: 32px; opacity: 0.7; margin-bottom: 6px;"></i>
-                            <div id="va-upload-placeholder-text">点击或拖拽上传素材文件</div>
-                            <div style="font-size: 0.8em; opacity: 0.6; margin-top: 4px;">图片支持 PNG/JPG/WebP，音频支持 MP3/WAV/M4A/OGG</div>
+                            <div id="va-upload-placeholder-text">Click or drag and drop to upload media file</div>
+                            <div style="font-size: 0.8em; opacity: 0.6; margin-top: 4px;">Images: PNG, JPG, WebP | Audio: MP3, WAV, M4A, OGG</div>
                         </div>
                     </div>
                     <input type="file" id="va-file-input" accept="image/*,audio/*" style="display: none;">
                 </div>
 
-                <!-- 简介说明 -->
+                <!-- Description -->
                 <div class="st-chatu8-field-col" style="margin-top: 10px;">
-                    <label for="va-input-desc">简介说明（注入 LLM 提示词）</label>
-                    <textarea id="va-input-desc" class="st-chatu8-textarea" rows="3" placeholder="清晰描述该素材的特征、光影、细节，便于 LLM 在编写分镜时精准选材..."></textarea>
+                    <label for="va-input-desc">Description (Injected into LLM Prompt)</label>
+                    <textarea id="va-input-desc" class="st-chatu8-textarea" rows="3" placeholder="Clearly describe this asset's appearance, lighting, and details so the LLM can select it accurately..."></textarea>
                 </div>
 
-                <!-- 启用状态 -->
+                <!-- Enabled state -->
                 <div class="st-chatu8-field" style="margin-top: 12px;">
-                    <label for="va-input-enabled">启用此资产 (注入到 {{视频资产}})</label>
+                    <label for="va-input-enabled">Enable Asset (Inject into {{视频资产}})</label>
                     <div class="st-chatu8-toggle">
                         <input id="va-input-enabled" type="checkbox" checked />
                         <span class="st-chatu8-slider"></span>
@@ -181,30 +181,30 @@
                 </div>
             </div>
             <div class="st-chatu8-modal-footer" style="padding: 12px 15px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--SmartThemeBorderColor, rgba(255,255,255,0.1)); flex-shrink: 0;">
-                <button type="button" class="st-chatu8-btn" id="va-modal-cancel">取消</button>
+                <button type="button" class="st-chatu8-btn" id="va-modal-cancel">Cancel</button>
                 <button type="button" class="st-chatu8-btn" id="va-modal-save" style="background-color: var(--st-chatu8-accent-color, #4CAF50); color: #fff;">
-                    <i class="fa-solid fa-check"></i> 保存资产
+                    <i class="fa-solid fa-check"></i> Save Asset
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- 图片合成 / 画布排版工作室全屏模态框 -->
+    <!-- Image Merger / Canvas Studio fullscreen modal -->
     <div id="va-merger-modal" class="va-merger-backdrop" style="display: none;">
         <div class="va-merger-container">
-            <!-- 顶部工具栏 -->
+            <!-- Top toolbar -->
             <div class="va-merger-header">
                 <div class="va-merger-header-left">
                     <div class="va-merger-title">
                         <i class="fa-solid fa-object-group" style="color: var(--st-chatu8-accent-primary, #6366f1);"></i>
-                        <span>图片合成画板</span>
+                        <span>Image Merger Canvas</span>
                     </div>
                 </div>
 
                 <div class="va-merger-header-center">
-                    <!-- 画布尺寸预设 -->
+                    <!-- Canvas size preset -->
                     <div class="va-merger-ctrl-group">
-                        <label><i class="fa-solid fa-expand"></i> 尺寸:</label>
+                        <label><i class="fa-solid fa-expand"></i> Size:</label>
                         <select id="va-merger-preset-size" class="st-chatu8-select" style="padding: 2px 6px; font-size: 12px; height: 26px;">
                             <option value="1024x1024">1:1 (1024×1024)</option>
                             <option value="1920x1080">16:9 (1920×1080)</option>
@@ -213,11 +213,11 @@
                             <option value="768x1024">3:4 (768×1024)</option>
                             <option value="1536x1024">3:2 (1536×1024)</option>
                             <option value="1024x1536">2:3 (1024×1536)</option>
-                            <option value="custom">自定义尺寸</option>
+                            <option value="custom">Custom Size</option>
                         </select>
                     </div>
 
-                    <!-- 宽高输入 -->
+                    <!-- Width / Height inputs -->
                     <div class="va-merger-ctrl-group">
                         <label>W:</label>
                         <input type="number" id="va-merger-canvas-w" class="va-merger-number-input" value="1024" min="64" max="4096" step="8">
@@ -225,44 +225,44 @@
                         <input type="number" id="va-merger-canvas-h" class="va-merger-number-input" value="1024" min="64" max="4096" step="8">
                     </div>
 
-                    <!-- 画布背景 -->
+                    <!-- Canvas background -->
                     <div class="va-merger-ctrl-group">
-                        <label><i class="fa-solid fa-palette"></i> 背景:</label>
+                        <label><i class="fa-solid fa-palette"></i> Background:</label>
                         <select id="va-merger-bg-select" class="st-chatu8-select" style="padding: 2px 6px; font-size: 12px; height: 26px;">
-                            <option value="transparent">透明 (棋盘格)</option>
-                            <option value="#ffffff">纯白</option>
-                            <option value="#000000">纯黑</option>
-                            <option value="custom">自定义颜色...</option>
+                            <option value="transparent">Transparent (Checkerboard)</option>
+                            <option value="#ffffff">Solid White</option>
+                            <option value="#000000">Solid Black</option>
+                            <option value="custom">Custom Color...</option>
                         </select>
                         <input type="color" id="va-merger-bg-color" value="#ffffff" style="display: none; width: 26px; height: 26px; padding: 0; border: none; cursor: pointer; border-radius: 4px;">
                     </div>
                 </div>
 
                 <div class="va-merger-header-right">
-                    <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-merger-btn-upload" title="从本地上传图片素材">
-                        <i class="fa-solid fa-upload"></i> 上传图片
+                    <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-merger-btn-upload" title="Upload local image files">
+                        <i class="fa-solid fa-upload"></i> Upload Images
                     </button>
                     <input type="file" id="va-merger-file-input" accept="image/*" multiple style="display: none;">
-                    <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-merger-btn-pick-asset" title="从现有视频资产库中选择">
-                        <i class="fa-regular fa-images"></i> 资产库导入
+                    <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-merger-btn-pick-asset" title="Pick from existing Video Assets">
+                        <i class="fa-regular fa-images"></i> From Asset Library
                     </button>
-                    <button type="button" class="st-chatu8-modal-close" id="va-merger-btn-close" title="关闭画板">&times;</button>
+                    <button type="button" class="st-chatu8-modal-close" id="va-merger-btn-close" title="Close canvas">&times;</button>
                 </div>
             </div>
 
-            <!-- 主编辑区域 -->
+            <!-- Main editor body -->
             <div class="va-merger-body">
-                <!-- 画布视口 -->
+                <!-- Canvas viewport -->
                 <div class="va-merger-viewport" id="va-merger-viewport">
                     <div class="va-merger-stage-wrap" id="va-merger-stage-wrap">
-                        <!-- 实体画布底板 -->
+                        <!-- Canvas board -->
                         <div class="va-merger-board" id="va-merger-board">
-                            <!-- 动态图层节点渲染于此 -->
+                            <!-- Dynamic layer nodes render here -->
                         </div>
-                        <!-- 选中的图层变换控制器 -->
+                        <!-- Selected layer transform controller -->
                         <div class="va-transformer-box" id="va-transformer-box" style="display: none;">
                             <div class="va-rot-stem"></div>
-                            <div class="va-rot-handle" id="va-handle-rot" title="拖动旋转"></div>
+                            <div class="va-rot-handle" id="va-handle-rot" title="Drag to rotate"></div>
                             <div class="va-scale-handle va-handle-nw" data-dir="nw"></div>
                             <div class="va-scale-handle va-handle-n"  data-dir="n"></div>
                             <div class="va-scale-handle va-handle-ne" data-dir="ne"></div>
@@ -274,97 +274,97 @@
                         </div>
                     </div>
 
-                    <!-- 视口浮动控制条（工具模式 + 缩放） -->
+                    <!-- Floating viewport controls (tool modes + zoom) -->
                     <div class="va-merger-viewport-tools">
                         <div class="va-tool-mode-group">
-                            <button type="button" class="va-btn-tool-mode active" id="va-tool-select" title="选择与移动图片 (快捷键: V)">
-                                <i class="fa-solid fa-arrow-pointer"></i> <span>选择</span>
+                            <button type="button" class="va-btn-tool-mode active" id="va-tool-select" title="Select and move images (Shortcut: V)">
+                                <i class="fa-solid fa-arrow-pointer"></i> <span>Select</span>
                             </button>
-                            <button type="button" class="va-btn-tool-mode" id="va-tool-hand" title="抓手平移画布视角 (快捷键: H 或按住空格/中键)">
-                                <i class="fa-solid fa-hand"></i> <span>抓手</span>
+                            <button type="button" class="va-btn-tool-mode" id="va-tool-hand" title="Pan canvas view (Shortcut: H, or hold Space / middle mouse)">
+                                <i class="fa-solid fa-hand"></i> <span>Hand</span>
                             </button>
                         </div>
                         <div class="va-tool-divider"></div>
-                        <button type="button" id="va-merger-zoom-out" title="缩小视口"><i class="fa-solid fa-minus"></i></button>
-                        <button type="button" id="va-merger-zoom-fit" title="适应屏幕">适应</button>
-                        <button type="button" id="va-merger-zoom-100" title="100% 原始大小">100%</button>
-                        <button type="button" id="va-merger-zoom-in" title="放大视口"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" id="va-merger-zoom-out" title="Zoom out"><i class="fa-solid fa-minus"></i></button>
+                        <button type="button" id="va-merger-zoom-fit" title="Fit to screen">Fit</button>
+                        <button type="button" id="va-merger-zoom-100" title="100% actual size">100%</button>
+                        <button type="button" id="va-merger-zoom-in" title="Zoom in"><i class="fa-solid fa-plus"></i></button>
                     </div>
                 </div>
 
-                <!-- 侧边栏：图层列表与属性微调 -->
+                <!-- Sidebar: Layers and property adjustments -->
                 <div class="va-merger-sidebar">
-                    <!-- 图层列表面板 -->
+                    <!-- Layer list panel -->
                     <div class="va-panel-section">
                         <div class="va-panel-section-title">
-                            <span><i class="fa-solid fa-layer-group"></i> 图层列表 (<span id="va-merger-layer-count">0</span>)</span>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm danger" id="va-merger-btn-clear-layers" style="font-size: 11px; padding: 2px 6px;">清空</button>
+                            <span><i class="fa-solid fa-layer-group"></i> Layers (<span id="va-merger-layer-count">0</span>)</span>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm danger" id="va-merger-btn-clear-layers" style="font-size: 11px; padding: 2px 6px;">Clear</button>
                         </div>
                         <div class="va-layer-list" id="va-merger-layer-list">
-                            <!-- 动态图层列表项 -->
+                            <!-- Dynamic layer list items -->
                         </div>
                     </div>
 
-                    <!-- 图层属性与变换微调面板 -->
+                    <!-- Layer properties and transform panel -->
                     <div class="va-panel-section" id="va-merger-prop-section" style="opacity: 0.5; pointer-events: none;">
                         <div class="va-panel-section-title">
-                            <span><i class="fa-solid fa-sliders"></i> 图层调整: <span id="va-merger-active-layer-title" style="font-weight: normal; color: var(--st-chatu8-accent-color, #6366f1); font-size: 11px;">未选中</span></span>
+                            <span><i class="fa-solid fa-sliders"></i> Layer Properties: <span id="va-merger-active-layer-title" style="font-weight: normal; color: var(--st-chatu8-accent-color, #6366f1); font-size: 11px;">None selected</span></span>
                         </div>
                         
-                        <!-- 缩放滑块 -->
+                        <!-- Scale slider -->
                         <div class="va-prop-row">
-                            <span class="va-prop-label">缩放比例</span>
+                            <span class="va-prop-label">Scale</span>
                             <input type="range" id="va-merger-scale-slider" class="va-prop-slider" min="10" max="400" value="100">
                             <span class="va-prop-value" id="va-merger-scale-val">100%</span>
                         </div>
 
-                        <!-- 旋转滑块 -->
+                        <!-- Rotation slider -->
                         <div class="va-prop-row">
-                            <span class="va-prop-label">旋转角度</span>
+                            <span class="va-prop-label">Rotation</span>
                             <input type="range" id="va-merger-rot-slider" class="va-prop-slider" min="0" max="360" value="0">
                             <span class="va-prop-value" id="va-merger-rot-val">0°</span>
                         </div>
 
-                        <!-- 不透明度滑块 -->
+                        <!-- Opacity slider -->
                         <div class="va-prop-row">
-                            <span class="va-prop-label">不透明度</span>
+                            <span class="va-prop-label">Opacity</span>
                             <input type="range" id="va-merger-opacity-slider" class="va-prop-slider" min="0" max="100" value="100">
                             <span class="va-prop-value" id="va-merger-opacity-val">100%</span>
                         </div>
 
-                        <!-- 快捷对齐与变换按钮网格 -->
+                        <!-- Quick alignment and transform grid -->
                         <div class="va-btn-grid">
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-align-center" title="画布水平垂直居中"><i class="fa-solid fa-crosshairs"></i> 居中</button>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-fit-canvas" title="缩放到适应画布"><i class="fa-solid fa-compress"></i> 适应</button>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-fill-canvas" title="缩放到铺满画布"><i class="fa-solid fa-arrows-up-down-left-right"></i> 铺满</button>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-reset-transform" title="重置变换"><i class="fa-solid fa-rotate-left"></i> 重置</button>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-rot-ccw" title="逆时针旋转 90 度"><i class="fa-solid fa-rotate-left"></i> -90°</button>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-rot-cw" title="顺时针旋转 90 度"><i class="fa-solid fa-rotate-right"></i> +90°</button>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-flip-h" title="水平翻转镜像"><i class="fa-solid fa-arrows-left-right"></i> 水平翻转</button>
-                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-flip-v" title="垂直翻转镜像"><i class="fa-solid fa-arrows-up-down"></i> 垂直翻转</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-align-center" title="Center horizontally and vertically"><i class="fa-solid fa-crosshairs"></i> Center</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-fit-canvas" title="Scale to fit canvas"><i class="fa-solid fa-compress"></i> Fit</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-fill-canvas" title="Scale to fill canvas"><i class="fa-solid fa-arrows-up-down-left-right"></i> Fill</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-reset-transform" title="Reset transform"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-rot-ccw" title="Rotate 90° counter-clockwise"><i class="fa-solid fa-rotate-left"></i> -90°</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-rot-cw" title="Rotate 90° clockwise"><i class="fa-solid fa-rotate-right"></i> +90°</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-flip-h" title="Flip horizontally"><i class="fa-solid fa-arrows-left-right"></i> Flip H</button>
+                            <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-btn-flip-v" title="Flip vertically"><i class="fa-solid fa-arrows-up-down"></i> Flip V</button>
                         </div>
                     </div>
 
-                    <!-- 底部合并导出按钮组 -->
+                    <!-- Bottom merge & export buttons -->
                     <div class="va-export-btn-group">
-                        <!-- 新建模式主保存按钮 -->
+                        <!-- Create mode primary save button -->
                         <button type="button" class="va-btn-primary" id="va-merger-btn-save-asset" style="justify-content: center; padding: 9px; font-weight: bold;">
-                            <i class="fa-solid fa-plus"></i> 新建并保存为资产
+                            <i class="fa-solid fa-plus"></i> Create & Save as Asset
                         </button>
-                        <!-- 已有资产重制模式主保存按钮 -->
+                        <!-- Edit mode overwrite save button -->
                         <button type="button" class="va-btn-primary" id="va-merger-btn-overwrite-asset" style="justify-content: center; padding: 9px; font-weight: bold; display: none;">
-                            <i class="fa-solid fa-arrows-rotate"></i> 覆盖保存原资产
+                            <i class="fa-solid fa-arrows-rotate"></i> Overwrite Original Asset
                         </button>
-                        <!-- 已有资产重制模式另存为按钮 -->
+                        <!-- Edit mode save-as button -->
                         <button type="button" class="va-btn-secondary" id="va-merger-btn-save-as-new" style="justify-content: center; padding: 7px; display: none;">
-                            <i class="fa-solid fa-copy"></i> 另存为新资产
+                            <i class="fa-solid fa-copy"></i> Save as New Asset
                         </button>
                         <div style="display: flex; gap: 6px;">
                             <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-merger-btn-download" style="flex: 1;">
-                                <i class="fa-solid fa-download"></i> 下载图片
+                                <i class="fa-solid fa-download"></i> Download
                             </button>
                             <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-merger-btn-copy" style="flex: 1;">
-                                <i class="fa-regular fa-copy"></i> 复制图像
+                                <i class="fa-regular fa-copy"></i> Copy Image
                             </button>
                         </div>
                     </div>
@@ -373,86 +373,86 @@
         </div>
     </div>
 
-    <!-- 从视频资产库中选取素材弹窗 -->
+    <!-- Asset Library Picker modal -->
     <div id="va-merger-picker-modal" class="va-picker-backdrop" style="display: none;">
         <div class="va-picker-box">
             <div class="st-chatu8-modal-header" style="flex-shrink: 0; padding: 12px 16px;">
-                <h3 style="margin: 0; font-size: 15px;"><i class="fa-regular fa-images"></i> 选择视频资产导入画布</h3>
+                <h3 style="margin: 0; font-size: 15px;"><i class="fa-regular fa-images"></i> Import Video Assets to Canvas</h3>
                 <span id="va-picker-close" class="st-chatu8-modal-close">&times;</span>
             </div>
-            <!-- 选择器分类过滤药丸栏 -->
+            <!-- Picker category filter pills -->
             <div class="va-segmented-nav" id="va-picker-nav" style="margin: 8px 14px 0; padding: 4px;">
-                <a href="#" class="va-sub-nav-pill active" data-picker-cat="all"><i class="fa-solid fa-border-all"></i> 全部</a>
-                <a href="#" class="va-sub-nav-pill" data-picker-cat="character"><i class="fa-solid fa-user"></i> 角色</a>
-                <a href="#" class="va-sub-nav-pill" data-picker-cat="body_part"><i class="fa-solid fa-hand"></i> 部位</a>
-                <a href="#" class="va-sub-nav-pill" data-picker-cat="scene"><i class="fa-solid fa-mountain-sun"></i> 场景</a>
-                <a href="#" class="va-sub-nav-pill" data-picker-cat="prop"><i class="fa-solid fa-wand-magic-sparkles"></i> 道具</a>
-                <a href="#" class="va-sub-nav-pill" data-picker-cat="pose"><i class="fa-solid fa-person-walking"></i> 姿势</a>
+                <a href="#" class="va-sub-nav-pill active" data-picker-cat="all"><i class="fa-solid fa-border-all"></i> All</a>
+                <a href="#" class="va-sub-nav-pill" data-picker-cat="character"><i class="fa-solid fa-user"></i> Characters</a>
+                <a href="#" class="va-sub-nav-pill" data-picker-cat="body_part"><i class="fa-solid fa-hand"></i> Body Parts</a>
+                <a href="#" class="va-sub-nav-pill" data-picker-cat="scene"><i class="fa-solid fa-mountain-sun"></i> Scenes</a>
+                <a href="#" class="va-sub-nav-pill" data-picker-cat="prop"><i class="fa-solid fa-wand-magic-sparkles"></i> Props</a>
+                <a href="#" class="va-sub-nav-pill" data-picker-cat="pose"><i class="fa-solid fa-person-walking"></i> Poses</a>
             </div>
             <div class="va-picker-grid" id="va-picker-grid">
-                <!-- 动态渲染的素材卡片 -->
+                <!-- Dynamically rendered asset cards -->
             </div>
         </div>
     </div>
 
-    <!-- 视频逐帧精准截取提取工作室全屏模态框 -->
+    <!-- Video Frame Extractor fullscreen modal -->
     <div id="va-extractor-modal" class="va-extractor-backdrop" style="display: none;">
         <div class="va-extractor-container">
-            <!-- 顶部工具栏 -->
+            <!-- Top toolbar -->
             <div class="va-extractor-header">
                 <div class="va-extractor-header-left">
                     <div class="va-extractor-title">
                         <i class="fa-solid fa-camera-retro"></i>
-                        <span>视频精准截帧提取</span>
+                        <span>Video Frame Extractor</span>
                     </div>
                     <div id="va-extractor-meta-badge" class="va-extractor-meta-badge" style="display: none;">
-                        <i class="fa-solid fa-circle-play"></i> <span id="va-extractor-meta-text">未加载视频</span>
+                        <i class="fa-solid fa-circle-play"></i> <span id="va-extractor-meta-text">No video loaded</span>
                     </div>
                 </div>
                 <div class="va-extractor-header-right">
                     <button type="button" class="st-chatu8-btn st-chatu8-btn-sm" id="va-extractor-btn-change-video" style="display: none;">
-                        <i class="fa-solid fa-file-video"></i> 更换视频
+                        <i class="fa-solid fa-file-video"></i> Replace Video
                     </button>
                     <input type="file" id="va-extractor-video-file-input" accept="video/*,.mp4,.webm,.mov,.mkv,.avi" style="display: none;">
-                    <button type="button" class="st-chatu8-modal-close" id="va-extractor-btn-close" title="关闭工作室 (Esc)">&times;</button>
+                    <button type="button" class="st-chatu8-modal-close" id="va-extractor-btn-close" title="Close studio (Esc)">&times;</button>
                 </div>
             </div>
 
-            <!-- 主工作区 -->
+            <!-- Main workspace -->
             <div class="va-extractor-body">
-                <!-- 空状态上传遮罩 -->
+                <!-- Empty state upload overlay -->
                 <div id="va-extractor-upload-empty" class="va-extractor-upload-empty">
                     <div class="va-extractor-dropzone" id="va-extractor-dropzone">
                         <div class="va-extractor-dropzone-icon">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                         </div>
-                        <h3>点击或拖拽上传视频文件</h3>
-                        <p>支持 MP4、WebM、MOV、MKV 等主流视频格式<br>系统将保持原生最高画质并支持逐帧毫秒级精准微调</p>
+                        <h3>Click or Drag & Drop a Video File</h3>
+                        <p>Supports MP4, WebM, MOV, MKV, and other common video formats.<br>Preserves native resolution with millisecond, frame-by-frame precision.</p>
                         <div class="va-extractor-dropzone-tips">
-                            <span><i class="fa-solid fa-circle-check"></i> 原生无损截帧</span>
-                            <span><i class="fa-solid fa-circle-check"></i> 单帧步进微调</span>
-                            <span><i class="fa-solid fa-circle-check"></i> 直通视频资产库</span>
+                            <span><i class="fa-solid fa-circle-check"></i> Lossless Native Capture</span>
+                            <span><i class="fa-solid fa-circle-check"></i> Single-Frame Stepping</span>
+                            <span><i class="fa-solid fa-circle-check"></i> Direct Save to Assets</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 左侧/中间：播放器与逐帧控制台 -->
+                <!-- Left/center: Video player and frame controls -->
                 <div class="va-extractor-player-pane" id="va-extractor-player-pane">
-                    <!-- 监视器视口 -->
+                    <!-- Monitor viewport -->
                     <div class="va-extractor-viewport" id="va-extractor-viewport">
                         <video id="va-extractor-video" playsinline preload="auto"></video>
-                        <!-- 快门闪光动效层 -->
+                        <!-- Shutter flash overlay -->
                         <div id="va-extractor-shutter-flash" class="va-extractor-shutter-flash"></div>
-                        <!-- 水印规格徽标 -->
+                        <!-- Video metadata badges -->
                         <div class="va-extractor-monitor-info" id="va-extractor-monitor-info" style="display: none;">
                             <span class="va-extractor-monitor-tag" id="va-extractor-monitor-res"><i class="fa-solid fa-expand"></i> 0 × 0</span>
                             <span class="va-extractor-monitor-tag" id="va-extractor-monitor-fps"><i class="fa-solid fa-gauge-high"></i> 30 FPS</span>
                         </div>
                     </div>
 
-                    <!-- 底部控制台 -->
+                    <!-- Bottom control bar -->
                     <div class="va-extractor-controls">
-                        <!-- 时间与帧滑轨 -->
+                        <!-- Timeline & frame scrubber -->
                         <div class="va-extractor-timeline-wrap">
                             <div class="va-extractor-timeline-labels">
                                 <div>
@@ -461,186 +461,186 @@
                                     <span id="va-extractor-total-time">00:00.000</span>
                                 </div>
                                 <div>
-                                    <span>第 <b id="va-extractor-cur-frame" style="color: #a78bfa;">0</b> 帧</span>
+                                    <span>Frame <b id="va-extractor-cur-frame" style="color: #a78bfa;">0</b></span>
                                     <span style="opacity: 0.6;"> / </span>
-                                    <span>共 <span id="va-extractor-total-frames">0</span> 帧</span>
+                                    <span>Total <span id="va-extractor-total-frames">0</span> frames</span>
                                 </div>
                             </div>
                             <input type="range" id="va-extractor-slider" class="va-extractor-slider" min="0" max="0" value="0" step="1">
                         </div>
 
-                        <!-- 按钮操作行 -->
+                        <!-- Action toolbar -->
                         <div class="va-extractor-toolbar">
-                            <!-- 播放与逐帧步进控制组 -->
+                            <!-- Playback & stepping controls -->
                             <div class="va-extractor-ctrl-group va-extractor-step-group">
-                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-first" title="跳至视频首帧 (Home)">
+                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-first" title="Jump to first frame (Home)">
                                     <i class="fa-solid fa-backward-step"></i>
                                 </button>
-                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-prev-10" title="后退 10 帧 (Shift+←)">
-                                    <i class="fa-solid fa-angles-left"></i> <span class="va-btn-text">-10帧</span>
+                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-prev-10" title="Back 10 frames (Shift+←)">
+                                    <i class="fa-solid fa-angles-left"></i> <span class="va-btn-text">-10f</span>
                                 </button>
-                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-prev-1" title="后退 1 帧 (← 键盘左键)">
-                                    <i class="fa-solid fa-angle-left"></i> <span class="va-btn-text">-1帧</span>
+                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-prev-1" title="Back 1 frame (Left Arrow)">
+                                    <i class="fa-solid fa-angle-left"></i> <span class="va-btn-text">-1f</span>
                                 </button>
-                                <button type="button" class="va-extractor-btn-ctrl primary" id="va-extractor-btn-play" title="播放 / 暂停 (空格键 Space)">
+                                <button type="button" class="va-extractor-btn-ctrl primary" id="va-extractor-btn-play" title="Play / Pause (Space)">
                                     <i class="fa-solid fa-play"></i>
                                 </button>
-                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-next-1" title="前进 1 帧 (→ 键盘右键)">
-                                    <span class="va-btn-text">+1帧</span> <i class="fa-solid fa-angle-right"></i>
+                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-next-1" title="Forward 1 frame (Right Arrow)">
+                                    <span class="va-btn-text">+1f</span> <i class="fa-solid fa-angle-right"></i>
                                 </button>
-                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-next-10" title="前进 10 帧 (Shift+→)">
-                                    <span class="va-btn-text">+10帧</span> <i class="fa-solid fa-angles-right"></i>
+                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-next-10" title="Forward 10 frames (Shift+→)">
+                                    <span class="va-btn-text">+10f</span> <i class="fa-solid fa-angles-right"></i>
                                 </button>
-                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-last" title="跳至视频尾帧 (End)">
+                                <button type="button" class="va-extractor-btn-ctrl" id="va-extractor-btn-last" title="Jump to last frame (End)">
                                     <i class="fa-solid fa-forward-step"></i>
                                 </button>
                             </div>
 
-                            <!-- 帧率与定位跳转组 -->
+                            <!-- FPS & jump-to-frame controls -->
                             <div class="va-extractor-ctrl-group va-extractor-opt-group">
                                 <div class="va-extractor-fps-wrap">
-                                    <label title="设置基准帧率以精准折算帧数"><i class="fa-solid fa-gauge-high"></i> 帧率:</label>
+                                    <label title="Set base frame rate for accurate frame calculation"><i class="fa-solid fa-gauge-high"></i> FPS:</label>
                                     <select id="va-extractor-fps-select" class="st-chatu8-select" style="padding: 2px 6px; font-size: 12px; height: 30px;">
-                                        <option value="24">24 FPS (电影/动漫)</option>
-                                        <option value="25">25 FPS (标清PAL)</option>
-                                        <option value="30" selected>30 FPS (标准/通用)</option>
-                                        <option value="60">60 FPS (高帧率)</option>
+                                        <option value="24">24 FPS (Film / Anime)</option>
+                                        <option value="25">25 FPS (PAL)</option>
+                                        <option value="30" selected>30 FPS (Standard)</option>
+                                        <option value="60">60 FPS (High FPS)</option>
                                     </select>
                                 </div>
                                 <div class="va-extractor-fps-wrap va-extractor-jump-wrap">
-                                    <label>跳帧:</label>
-                                    <input type="number" id="va-extractor-jump-frame" class="va-extractor-num-input" placeholder="帧号" min="0" step="1" inputmode="numeric" title="输入指定帧序号按回车直接定位">
+                                    <label>Jump:</label>
+                                    <input type="number" id="va-extractor-jump-frame" class="va-extractor-num-input" placeholder="Frame #" min="0" step="1" inputmode="numeric" title="Enter a frame number and press Enter to jump">
                                 </div>
                             </div>
 
-                            <!-- 核心：捕捉当前帧按钮 -->
+                            <!-- Primary capture button -->
                             <div class="va-extractor-ctrl-group va-extractor-capture-group">
-                                <button type="button" class="va-extractor-btn-capture" id="va-extractor-btn-capture" title="截取当前帧画面 (快捷键 C 或 Enter)">
-                                    <i class="fa-solid fa-camera"></i> 捕捉当前帧
+                                <button type="button" class="va-extractor-btn-capture" id="va-extractor-btn-capture" title="Capture current frame (Shortcut: C or Enter)">
+                                    <i class="fa-solid fa-camera"></i> Capture Frame
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 右侧：截帧成果与快速录入资产面板 -->
+                <!-- Right: Captured frame result & quick asset save panel -->
                 <div class="va-extractor-result-pane" id="va-extractor-result-pane">
                     <div class="va-extractor-result-title">
                         <i class="fa-solid fa-circle-check"></i>
-                        <span>截帧成果与导出</span>
+                        <span>Captured Frame & Export</span>
                     </div>
 
-                    <!-- 截帧高清画面预览卡片 -->
+                    <!-- HD captured frame preview card -->
                     <div class="va-extractor-preview-card" id="va-extractor-preview-card">
-                        <img id="va-extractor-preview-img" class="va-extractor-preview-img" alt="截帧预览">
+                        <img id="va-extractor-preview-img" class="va-extractor-preview-img" alt="Captured frame preview">
                         <div id="va-extractor-preview-empty" class="va-extractor-preview-empty">
                             <i class="fa-regular fa-image"></i>
-                            <div>暂未捕捉画面</div>
-                            <div style="font-size: 11px; opacity: 0.7;">拖动帧滑块定位后点击「捕捉当前帧」</div>
+                            <div>No frame captured yet</div>
+                            <div style="font-size: 11px; opacity: 0.7;">Scrub the timeline and click "Capture Frame"</div>
                         </div>
                     </div>
 
-                    <!-- 高清画质规格条 -->
+                    <!-- Resolution & format spec bar -->
                     <div id="va-extractor-spec-bar" class="va-extractor-spec-bar muted">
-                        <span><i class="fa-solid fa-circle-info"></i> 等待截帧</span>
+                        <span><i class="fa-solid fa-circle-info"></i> Waiting for capture</span>
                         <span>-</span>
                     </div>
 
-                    <!-- 快速录入资产配置 -->
+                    <!-- Quick asset metadata inputs -->
                     <div class="va-extractor-field">
-                        <label for="va-extractor-input-name">资产名称</label>
-                        <input type="text" id="va-extractor-input-name" placeholder="例如: 角色_奔跑抓拍帧_01" disabled>
+                        <label for="va-extractor-input-name">Asset Name</label>
+                        <input type="text" id="va-extractor-input-name" placeholder="e.g., Character_RunningFrame_01" disabled>
                     </div>
 
                     <div class="va-extractor-field">
-                        <label for="va-extractor-input-category">资产分类</label>
+                        <label for="va-extractor-input-category">Asset Category</label>
                         <select id="va-extractor-input-category" class="st-chatu8-select" disabled>
-                            <option value="character">👤 角色资产</option>
-                            <option value="body_part">✋ 身体部位资产</option>
-                            <option value="scene">🏞️ 场景资产</option>
-                            <option value="prop">🪄 道具资产</option>
-                            <option value="pose">🏃 姿势资产</option>
+                            <option value="character">👤 Character</option>
+                            <option value="body_part">✋ Body Part</option>
+                            <option value="scene">🏞️ Scene</option>
+                            <option value="prop">🪄 Prop</option>
+                            <option value="pose">🏃 Pose</option>
                         </select>
                     </div>
 
                     <div class="va-extractor-field">
-                        <label for="va-extractor-input-desc">简介说明（注入 LLM 提示词）</label>
-                        <textarea id="va-extractor-input-desc" rows="3" placeholder="描述此帧的视角、动作、光影细节..." disabled></textarea>
+                        <label for="va-extractor-input-desc">Description (Injected into LLM Prompt)</label>
+                        <textarea id="va-extractor-input-desc" rows="3" placeholder="Describe the camera angle, action, lighting, and details of this frame..." disabled></textarea>
                     </div>
 
-                    <!-- 导出与保存按钮组 -->
+                    <!-- Export & save buttons -->
                     <div class="va-extractor-actions">
                         <button type="button" class="va-extractor-btn-save-asset" id="va-extractor-btn-save-asset" disabled>
-                            <i class="fa-solid fa-floppy-disk"></i> 保存为视频资产
+                            <i class="fa-solid fa-floppy-disk"></i> Save as Video Asset
                         </button>
                         <div class="va-extractor-sub-actions">
-                            <button type="button" id="va-extractor-btn-download" title="下载无损原画 PNG 到本地" disabled>
-                                <i class="fa-solid fa-download"></i> 下载图片
+                            <button type="button" id="va-extractor-btn-download" title="Download lossless PNG" disabled>
+                                <i class="fa-solid fa-download"></i> Download
                             </button>
-                            <button type="button" id="va-extractor-btn-copy" title="复制图片到系统剪贴板" disabled>
-                                <i class="fa-regular fa-copy"></i> 复制图像
+                            <button type="button" id="va-extractor-btn-copy" title="Copy image to clipboard" disabled>
+                                <i class="fa-regular fa-copy"></i> Copy Image
                             </button>
-                            <button type="button" id="va-extractor-btn-to-merger" title="发送此画面到合成画板进行拼接排版" disabled>
-                                <i class="fa-solid fa-object-group"></i> 导入画板
+                            <button type="button" id="va-extractor-btn-to-merger" title="Send this frame to the Image Merger canvas" disabled>
+                                <i class="fa-solid fa-object-group"></i> To Canvas
                             </button>
                         </div>
                     </div>
 
-                    <!-- 快捷键指南 -->
+                    <!-- Keyboard shortcuts guide -->
                     <div class="va-extractor-shortcuts">
-                        <div><kbd>Space</kbd> 播放/暂停 &nbsp;|&nbsp; <kbd>C</kbd> / <kbd>Enter</kbd> 快速截帧</div>
-                        <div style="margin-top: 4px;"><kbd>←</kbd> / <kbd>→</kbd> 逐帧步进 &nbsp;|&nbsp; <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> 10帧快进退</div>
+                        <div><kbd>Space</kbd> Play/Pause &nbsp;|&nbsp; <kbd>C</kbd> / <kbd>Enter</kbd> Capture</div>
+                        <div style="margin-top: 4px;"><kbd>←</kbd> / <kbd>→</kbd> Step 1 frame &nbsp;|&nbsp; <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> Step 10 frames</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 视频资产导入确认与冲突解决模态框 -->
+    <!-- Video Asset Import Confirmation & Conflict Resolution modal -->
     <div id="va-import-modal" class="st-chatu8-modal-backdrop" style="display: none; z-index: 10060;">
         <div class="st-chatu8-modal-content" style="max-width: 520px; width: 92%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;">
             <div class="st-chatu8-modal-header" style="flex-shrink: 0;">
                 <h3 style="margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-file-import" style="color: var(--st-chatu8-accent-primary, #6366f1);"></i> 导入视频资产包
+                    <i class="fa-solid fa-file-import" style="color: var(--st-chatu8-accent-primary, #6366f1);"></i> Import Video Asset Package
                 </h3>
                 <span id="va-import-modal-close" class="st-chatu8-modal-close">&times;</span>
             </div>
             <div class="st-chatu8-modal-body" style="padding: 16px; overflow-y: auto; flex: 1; min-height: 0;">
-                <!-- 预检数据统计板 -->
+                <!-- Pre-import summary stats -->
                 <div class="va-import-summary-board">
                     <div class="va-import-summary-item">
-                        <span class="va-import-summary-label">待导入素材</span>
+                        <span class="va-import-summary-label">Assets to Import</span>
                         <span class="va-import-summary-val" id="va-import-stat-assets">0</span>
                     </div>
                     <div class="va-import-summary-item">
-                        <span class="va-import-summary-label">包含图片/音频</span>
+                        <span class="va-import-summary-label">Media Files</span>
                         <span class="va-import-summary-val" id="va-import-stat-media">0</span>
                     </div>
                     <div class="va-import-summary-item">
-                        <span class="va-import-summary-label">重名冲突</span>
+                        <span class="va-import-summary-label">Name Conflicts</span>
                         <span class="va-import-summary-val warning" id="va-import-stat-conflicts">0</span>
                     </div>
                 </div>
 
-                <!-- 冲突警示条 -->
+                <!-- Conflict alert banner -->
                 <div id="va-import-conflict-alert" class="va-import-alert" style="display: none;">
                     <i class="fa-solid fa-triangle-exclamation"></i>
-                    <div id="va-import-conflict-text">检测到与本地已有素材重名，请选择冲突处理策略。</div>
+                    <div id="va-import-conflict-text">Name conflicts detected with existing local assets. Please select a conflict resolution strategy.</div>
                 </div>
 
-                <!-- 冲突处理策略选项 -->
+                <!-- Conflict resolution strategy options -->
                 <div class="va-import-strategy-group">
-                    <label class="va-import-strategy-label">同名素材与图片覆盖策略：</label>
+                    <label class="va-import-strategy-label">Duplicate Asset & Media Conflict Strategy:</label>
 
                     <label class="va-import-radio-card active">
                         <input type="radio" name="va-import-strategy" value="overwrite" checked>
                         <div class="va-import-radio-content">
                             <div class="va-import-radio-title">
-                                <span>覆盖同名素材（推荐）</span>
-                                <span class="va-import-badge">更新</span>
+                                <span>Overwrite Duplicates (Recommended)</span>
+                                <span class="va-import-badge">Update</span>
                             </div>
                             <div class="va-import-radio-desc">
-                                使用导入的信息更新同名素材；若带新图片则更新图片，未被其他素材引用的旧图片将安全清理。
+                                Update duplicate assets with imported data. Included media replaces old files, and unreferenced old media is safely cleaned up.
                             </div>
                         </div>
                     </label>
@@ -649,11 +649,11 @@
                         <input type="radio" name="va-import-strategy" value="skip">
                         <div class="va-import-radio-content">
                             <div class="va-import-radio-title">
-                                <span>跳过同名素材</span>
-                                <span class="va-import-badge secondary">保留本地</span>
+                                <span>Skip Duplicates</span>
+                                <span class="va-import-badge secondary">Keep Local</span>
                             </div>
                             <div class="va-import-radio-desc">
-                                本地已存在的素材和图片原封不动保留，仅导入本地没有的全新素材。
+                                Keep existing local assets and media unchanged; only import brand-new assets.
                             </div>
                         </div>
                     </label>
@@ -662,28 +662,28 @@
                         <input type="radio" name="va-import-strategy" value="keep_both">
                         <div class="va-import-radio-content">
                             <div class="va-import-radio-title">
-                                <span>全部保留并追加</span>
-                                <span class="va-import-badge secondary">重命名</span>
+                                <span>Keep Both & Append</span>
+                                <span class="va-import-badge secondary">Rename</span>
                             </div>
                             <div class="va-import-radio-desc">
-                                重名素材自动命名为「名称 (导入)」，建立新条目并存入图片，不影响现有素材。
+                                Automatically rename duplicates to "Name (Imported)" and save them as new entries without affecting existing assets.
                             </div>
                         </div>
                     </label>
                 </div>
 
-                <!-- 全量清空选项 -->
+                <!-- Clear-all option -->
                 <div class="va-import-clear-option">
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--st-chatu8-danger, #ef4444);">
                         <input type="checkbox" id="va-import-clear-all" style="accent-color: #ef4444; cursor: pointer;">
-                        <span>导入前清空当前所有视频素材（全量重置替换，请谨慎勾选）</span>
+                        <span>Clear all existing video assets before importing (full reset — use with caution)</span>
                     </label>
                 </div>
 
-                <!-- 导入执行进度条（执行中展示） -->
+                <!-- Import progress bar (shown while running) -->
                 <div id="va-import-progress-wrap" style="display: none; margin-top: 14px;">
                     <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--st-chatu8-text-secondary);">
-                        <span id="va-import-progress-status">正在导入并存储素材图片...</span>
+                        <span id="va-import-progress-status">Importing and saving asset media...</span>
                         <span id="va-import-progress-pct">0%</span>
                     </div>
                     <div style="height: 6px; background: var(--st-chatu8-bg-tertiary, rgba(255, 255, 255, 0.1)); border-radius: 3px; overflow: hidden;">
@@ -693,9 +693,9 @@
             </div>
 
             <div class="st-chatu8-modal-footer" style="padding: 12px 16px; display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; border-top: 1px solid var(--st-chatu8-border-color, rgba(255, 255, 255, 0.1));">
-                <button type="button" class="st-chatu8-btn" id="va-import-modal-cancel">取消</button>
+                <button type="button" class="st-chatu8-btn" id="va-import-modal-cancel">Cancel</button>
                 <button type="button" class="st-chatu8-btn primary" id="va-import-modal-confirm">
-                    <i class="fa-solid fa-check"></i> 开始导入
+                    <i class="fa-solid fa-check"></i> Start Import
                 </button>
             </div>
         </div>

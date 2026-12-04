@@ -1,135 +1,135 @@
 <div id="ch-tab-log">
-    <!-- 生图生涯 -->
+    <!-- Generation Stats -->
     <div class="st-chatu8-settings-section">
-        <h3>🎨 生图生涯</h3>
+        <h3>🎨 Generation Stats</h3>
 
-        <!-- 汇总卡片 -->
+        <!-- Summary Cards -->
         <div id="ch-gen-summary" style="margin-bottom: 10px;">
-            <span style="color: #888;">加载中...</span>
+            <span style="color: #888;">Loading...</span>
         </div>
 
-        <!-- 图例 -->
+        <!-- Legend -->
         <div id="ch-gen-legend" style="margin-bottom: 6px;"></div>
 
-        <!-- 时间维度切换 -->
+        <!-- Time Period Selector -->
         <div class="ch-period-selector">
-            <button class="ch-period-btn" data-period="day">日</button>
-            <button class="ch-period-btn" data-period="week">周</button>
-            <button class="ch-period-btn" data-period="month">月</button>
-            <button class="ch-period-btn" data-period="year">年</button>
+            <button class="ch-period-btn" data-period="day">Day</button>
+            <button class="ch-period-btn" data-period="week">Week</button>
+            <button class="ch-period-btn" data-period="month">Month</button>
+            <button class="ch-period-btn" data-period="year">Year</button>
         </div>
 
-        <!-- 柱状图区域 -->
+        <!-- Bar Chart -->
         <div id="ch-gen-chart" class="ch-chart-container">
-            <div style="text-align:center; color:#888; padding:20px 0;">加载中...</div>
+            <div style="text-align:center; color:#888; padding:20px 0;">Loading...</div>
         </div>
 
-        <!-- 按后端进度条 -->
+        <!-- Breakdown by Backend -->
         <div id="ch-gen-backends" class="ch-backend-list" style="margin-bottom: 8px;"></div>
 
-        <!-- 操作按钮 -->
+        <!-- Actions -->
         <div class="st-chatu8-field" style="margin-top: 4px;">
-            <label>操作</label>
+            <label>Actions</label>
             <div>
-                <button id="ch-refresh-gen-stats" class="st-chatu8-btn">刷新统计</button>
-                <button id="ch-reset-gen-stats" class="st-chatu8-btn danger">重置统计</button>
+                <button id="ch-refresh-gen-stats" class="st-chatu8-btn">Refresh Stats</button>
+                <button id="ch-reset-gen-stats" class="st-chatu8-btn danger">Reset Stats</button>
             </div>
         </div>
         <div class="st-chatu8-field-col" style="font-size: 12px; color: #888;">
-            <span>💡 每次生图成功自动记录，永久保存，按 日/周/月/年 查看趋势。</span>
+            <span>💡 Every successful image generation is automatically recorded and saved permanently. View trends by Day / Week / Month / Year.</span>
         </div>
     </div>
 
-    <!-- 调试模式 -->
+    <!-- Debug Mode -->
     <div class="st-chatu8-settings-section">
-        <h3>🔧 调试模式</h3>
+        <h3>🔧 Debug Mode</h3>
         <div class="st-chatu8-field">
-            <label>调试开关</label>
+            <label>Debug Toggle</label>
             <div style="display: flex; align-items: center; gap: 10px;">
                 <label class="checkbox_label">
                     <input id="ch-debug-mode-toggle" type="checkbox" />
-                    <span>启用详细调试日志</span>
+                    <span>Enable verbose debug logging</span>
                 </label>
                 <span id="ch-debug-status" style="color: #999; font-size: 12px;"></span>
             </div>
         </div>
         <div class="st-chatu8-field">
-            <label>调试工具</label>
+            <label>Debug Tools</label>
             <div>
-                <button id="ch-download-debug-log" class="st-chatu8-btn" disabled>下载调试日志</button>
-                <button id="ch-clear-debug-log" class="st-chatu8-btn danger" disabled>清空调试日志</button>
+                <button id="ch-download-debug-log" class="st-chatu8-btn" disabled>Download Debug Log</button>
+                <button id="ch-clear-debug-log" class="st-chatu8-btn danger" disabled>Clear Debug Log</button>
             </div>
         </div>
         <div class="st-chatu8-field-col" style="font-size: 12px; color: #888;">
-            <span>💡 调试模式记录详细的函数执行时间和分支逻辑，开关不持久化，关闭设置页面后需重新启用。</span>
+            <span>💡 Debug mode records detailed function timings and execution branches. This toggle is not persisted and resets after closing the settings page.</span>
         </div>
     </div>
 
-    <!-- 错误收集器 -->
+    <!-- Error Collector -->
     <div class="st-chatu8-settings-section">
-        <h3>🚨 错误记录 <span style="font-size: 12px; color: #FFA726; font-weight: normal;">（全局监听 · 非本插件专属）</span></h3>
+        <h3>🚨 Global Error Log <span style="font-size: 12px; color: #FFA726; font-weight: normal;">(Global listener · Not exclusive to this plugin)</span></h3>
         <div class="st-chatu8-field-col"
             style="font-size: 12px; color: #FFB74D; background: rgba(255,167,38,0.08); border-left: 3px solid #FFA726; padding: 8px 10px; border-radius: 4px; margin-bottom: 8px; line-height: 1.6;">
             <span>
-                ⚠️ <strong>注意：</strong>此处收集的是浏览器全局错误（包括 SillyTavern 主程序、其他插件、页面脚本等），
-                <strong>并不一定是本插件报错</strong>。如需排查本插件问题，请查看下方的 <strong>「日志」</strong> 部分。
+                ⚠️ <strong>Note:</strong> This collects global browser errors (including SillyTavern core, other extensions, and page scripts) and
+                <strong>does not necessarily indicate a bug in this plugin</strong>. To troubleshoot this plugin, check the <strong>Logs</strong> section below.
             </span>
         </div>
         <div class="st-chatu8-field">
-            <label>错误统计</label>
+            <label>Error Summary</label>
             <div id="ch-error-stats" style="font-size: 12px; color: #666; line-height: 1.6;">
-                <span>加载中...</span>
+                <span>Loading...</span>
             </div>
         </div>
         <div class="st-chatu8-field">
-            <label>错误工具</label>
+            <label>Error Tools</label>
             <div>
-                <button id="ch-view-errors" class="st-chatu8-btn">查看错误详情</button>
-                <button id="ch-download-errors" class="st-chatu8-btn" disabled>下载诊断包</button>
-                <button id="ch-clear-errors" class="st-chatu8-btn danger" disabled>清空错误记录</button>
+                <button id="ch-view-errors" class="st-chatu8-btn">View Error Details</button>
+                <button id="ch-download-errors" class="st-chatu8-btn" disabled>Download Diagnostics</button>
+                <button id="ch-clear-errors" class="st-chatu8-btn danger" disabled>Clear Error Log</button>
             </div>
         </div>
         <div class="st-chatu8-field-col" style="font-size: 12px; color: #888;">
-            <span>💡 自动记录浏览器运行时错误，不受普通日志清除影响，最多保存 500 条记录。下载诊断包时会附带当前日志，便于一起排查。多数错误与本插件无关，仅供参考。</span>
+            <span>💡 Automatically records browser runtime errors (unaffected by clearing regular logs, up to 500 entries). Downloading diagnostics also includes the current plugin log for troubleshooting. Most entries are unrelated to this plugin and are for reference only.</span>
         </div>
     </div>
 
-    <!-- 普通日志 -->
+    <!-- Plugin Logs -->
     <div class="st-chatu8-settings-section">
-        <h3>📋 日志 <span style="font-size: 12px; color: #4FC3F7; font-weight: normal;">（← 排查本插件问题请看这里）</span></h3>
+        <h3>📋 Logs <span style="font-size: 12px; color: #4FC3F7; font-weight: normal;">(← Check here to troubleshoot this plugin)</span></h3>
         <div class="st-chatu8-field-col"
             style="font-size: 12px; color: #81D4FA; background: rgba(79,195,247,0.08); border-left: 3px solid #4FC3F7; padding: 8px 10px; border-radius: 4px; margin-bottom: 8px; line-height: 1.6;">
             <span>
-                ✅ <strong>这里才是本插件的运行日志。</strong>反馈问题时请导出此处的日志，而不是上方的「错误记录」。
+                ✅ <strong>This is the plugin's actual runtime log.</strong> When reporting an issue, please export logs from here rather than the Global Error Log above.
             </span>
         </div>
         <div class="st-chatu8-field">
-            <label>操作</label>
+            <label>Actions</label>
             <div>
-                <button id="ch-export-log" class="st-chatu8-btn">导出日志</button>
-                <button id="ch-clear-log" class="st-chatu8-btn danger">清空日志</button>
+                <button id="ch-export-log" class="st-chatu8-btn">Export Logs</button>
+                <button id="ch-clear-log" class="st-chatu8-btn danger">Clear Logs</button>
             </div>
         </div>
         <div class="st-chatu8-field-col">
-            <label for="ch-log-textarea">日志输出</label>
+            <label for="ch-log-textarea">Log Output</label>
             <textarea id="ch-log-textarea" class="st-chatu8-textarea" rows="15" readonly style="font-family: monospace; font-size: 12px;"></textarea>
         </div>
     </div>
 
-    <!-- 任务管理器 -->
+    <!-- Task Manager -->
     <div class="st-chatu8-settings-section">
-        <h3>📊 任务管理 <span id="ch-task-stats" class="st-chatu8-task-stats" style="display: none;"></span></h3>
+        <h3>📊 Task Manager <span id="ch-task-stats" class="st-chatu8-task-stats" style="display: none;"></span></h3>
         <div class="st-chatu8-field">
-            <label>操作</label>
+            <label>Actions</label>
             <div>
-                <button id="ch-cancel-all-tasks" class="st-chatu8-btn danger">全部取消</button>
-                <button id="ch-clear-completed" class="st-chatu8-btn">清空已完成</button>
+                <button id="ch-cancel-all-tasks" class="st-chatu8-btn danger">Cancel All</button>
+                <button id="ch-clear-completed" class="st-chatu8-btn">Clear Completed</button>
             </div>
         </div>
         <div class="st-chatu8-field-col">
-            <label>任务列表</label>
+            <label>Task List</label>
             <div id="ch-task-list" class="st-chatu8-task-list">
-                <div class="st-chatu8-task-empty">暂无任务</div>
+                <div class="st-chatu8-task-empty">No active tasks</div>
             </div>
         </div>
     </div>
