@@ -1,137 +1,167 @@
-/* Responsive Design */
+/* Responsive Design
+   The settings panel is a single-column phone layout at every width; below 768px
+   it becomes a full-screen sheet that respects iOS/Android safe areas. */
 @media (max-width: 768px) {
     #st-chatu8-settings .st-chatu8-modal-content {
-        width: 95vw;
-        max-width: 95vw; /* Override desktop max-width */
-        height: 90vh;
-    }
-
-    #st-chatu8-settings .st-chatu8-settings-layout {
-        flex-direction: column;
-    }
-
-    #st-chatu8-settings .st-chatu8-sidebar {
-        width: 100%;
-        height: auto;
-        flex-shrink: 0;
-        border-right: none;
-        border-bottom: 1px solid var(--st-chatu8-border-color);
-        padding: 8px;
+        width: 100vw;
+        max-width: 100vw;
+        /* dvh excludes the mobile URL bar / gesture bar; vh is the fallback */
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+        /* Keep the header clear of the notch/Dynamic Island and the content
+           clear of the home indicator. */
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
         box-sizing: border-box;
     }
 
-    #st-chatu8-settings .st-chatu8-sidebar-header {
-        margin-bottom: 8px;
+    /* Backdrop must also cover the full dynamic viewport */
+    #st-chatu8-settings .st-chatu8-modal-backdrop {
+        height: 100vh;
+        height: 100dvh;
     }
 
-    #st-chatu8-settings .st-chatu8-sidebar-header-buttons {
-        grid-template-columns: repeat(auto-fit, minmax(35px, 1fr));
-        gap: 4px;
+    #st-chatu8-settings .st-chatu8-modal-header {
+        padding: 6px 6px 6px 12px;
     }
 
-    #st-chatu8-settings .st-chatu8-nav {
-        flex-direction: row;
-        overflow-x: auto;
-        overflow-y: hidden;
-        white-space: nowrap;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none; /* For Firefox */
-        padding-bottom: 8px;
+    #st-chatu8-settings .st-chatu8-header-btn,
+    #st-chatu8-settings .st-chatu8-modal-close {
+        /* 44x44 minimum touch target on phones */
+        width: 44px;
+        height: 44px;
     }
 
-    #st-chatu8-settings .st-chatu8-nav::-webkit-scrollbar {
-        display: none; /* For Chrome, Safari, Opera */
+    #st-chatu8-settings .st-chatu8-groupbar {
+        padding: 6px 6px;
+    }
+
+    #st-chatu8-settings .st-chatu8-group-btn {
+        min-width: 58px;
+        padding: 7px 2px 6px;
+    }
+
+    #st-chatu8-settings .st-chatu8-group-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    #st-chatu8-settings .st-chatu8-navbar {
+        padding: 0 6px;
+    }
+
+    #st-chatu8-settings .st-chatu8-nav-group {
+        gap: 6px;
     }
 
     #st-chatu8-settings .st-chatu8-nav-link {
+        /* Comfortable chip height for touch */
+        min-height: 38px;
+        padding: 7px 13px;
+        font-size: 0.82rem;
+    }
+
+    #st-chatu8-settings .st-chatu8-content {
+        padding: 10px 12px;
+        /* Extra bottom room so the last control is never hidden behind the
+           home-indicator inset of the sheet */
+        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #st-chatu8-settings .st-chatu8-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #st-chatu8-settings .st-chatu8-settings-section {
+        padding: 10px 12px;
+        margin-bottom: 10px;
+    }
+
+    /* Touch targets inside the panel */
+    #st-chatu8-settings .st-chatu8-btn,
+    #st-chatu8-settings .st-chatu8-icon-btn {
+        min-height: 40px;
         padding: 8px 12px;
-        font-size: 0.9rem;
-        flex-shrink: 0;
+        font-size: 0.85rem;
     }
 
     #st-chatu8-settings .st-chatu8-sidebar-footer {
         display: none;
     }
 
-    #st-chatu8-settings .st-chatu8-content {
-        padding: 16px;
-        flex-grow: 1;
+    /* Smart scroll buttons: 44x44 touch target, anchored under the nav */
+    #st-chatu8-settings .st-chatu8-scroll-btn {
+        width: 44px;
+        height: 44px;
+        right: 10px;
+        font-size: 17px;
     }
 
-    #st-chatu8-settings .st-chatu8-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
+    #ch-scroll-top {
+        top: 118px;
     }
 
-    #st-chatu8-settings .st-chatu8-field {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-    }
-
-    #st-chatu8-settings .st-chatu8-field > .st-chatu8-select,
-    #st-chatu8-settings .st-chatu8-field > .st-chatu8-text-input,
-    #st-chatu8-settings .st-chatu8-field > .st-chatu8-input-group,
-    #st-chatu8-settings .st-chatu8-field > .st-chatu8-profile-controls {
-        width: 100%;
-        max-width: none; /* Override desktop max-width */
-    }
-    
-    #st-chatu8-settings .st-chatu8-field .st-chatu8-range-container {
-        width: 100%;
-    }
-
-    #st-chatu8-settings .st-chatu8-range-container {
-        width: 100%;
-        max-width: none;
-    }
-    
-    #st-chatu8-settings .st-chatu8-profile-controls {
-        flex-wrap: nowrap;
+    #ch-scroll-bottom {
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 }
 
-@media (max-width: 480px) {
-    #st-chatu8-settings .st-chatu8-modal-header {
-        padding: 12px 16px;
-    }
+@media (max-width: 400px) {
     #st-chatu8-settings .st-chatu8-modal-header h2 {
-        font-size: 1.2rem;
+        font-size: 0.92rem;
     }
-    #st-chatu8-settings .st-chatu8-modal-close {
-        font-size: 1.5rem;
+
+    /* Keep all six group buttons on one row down to 320px */
+    #st-chatu8-settings .st-chatu8-group-btn {
+        min-width: 0;
+        flex: 1 1 0;
     }
-    #st-chatu8-settings .st-chatu8-content {
-        padding: 12px;
+
+    #st-chatu8-settings .st-chatu8-nav-link {
+        padding: 7px 11px;
+        font-size: 0.78rem;
     }
-    #st-chatu8-settings .st-chatu8-tab-content h3 {
-        font-size: 1.1rem;
-        margin-bottom: 16px;
+}
+
+/* Landscape phones: keep the header horizontally compact so the content
+   area keeps a usable height. */
+@media (max-width: 900px) and (max-height: 480px) and (orientation: landscape) {
+    #st-chatu8-settings .st-chatu8-modal-content {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
     }
-    #st-chatu8-settings .st-chatu8-btn, #st-chatu8-settings .st-chatu8-icon-btn {
-        padding: 8px 12px;
-        font-size: 0.9rem;
+
+    #st-chatu8-settings .st-chatu8-modal-header {
+        padding-top: 4px;
+        padding-bottom: 4px;
     }
-    #st-chatu8-settings .st-chatu8-cache-controls {
-        gap: 8px;
+
+    #st-chatu8-settings .st-chatu8-groupbar {
+        padding-top: 3px;
+        padding-bottom: 3px;
     }
-    #st-chatu8-settings .audio-item {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
+
+    #st-chatu8-settings .st-chatu8-group-btn svg {
+        width: 16px;
+        height: 16px;
     }
-    #st-chatu8-settings .audio-item-actions {
-        justify-content: flex-end;
-        padding-top: 8px;
-    }
-    #st-chatu8-settings .audio-item-details {
-        flex-wrap: wrap;
-        gap: 8px;
+
+    #st-chatu8-settings .st-chatu8-navbar .st-chatu8-nav-group {
+        padding: 3px 0;
     }
 }
 
 /* ==========================================================================
-   日志与生图生涯统计界面的响应式设计
+   Log & generation-stats responsive design
    ========================================================================== */
 
 .ch-gen-summary-grid {
@@ -266,7 +296,7 @@
     white-space: nowrap;
 }
 
-/* 移动端专属适配 */
+/* Mobile tweaks for the log/stat views */
 @media (max-width: 768px) {
     .ch-gen-summary-grid {
         grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));

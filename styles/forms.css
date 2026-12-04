@@ -1,23 +1,56 @@
-/* Form Fields & Controls */
+/* Form Fields & Controls
+   Default = phone-style stack (label above, control full-width) because the
+   panel is a single column and API URLs/keys need the whole line.
+   Fields whose only control is a toggle stay on one row to save vertical space. */
 #st-chatu8-settings .st-chatu8-field,
 #st-chatu8-settings .st-chatu8-field-col {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    gap: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    margin-bottom: 10px;
+    gap: 4px;
+}
+
+#st-chatu8-settings .st-chatu8-field:last-child,
+#st-chatu8-settings .st-chatu8-field-col:last-child {
+    margin-bottom: 0;
 }
 
 #st-chatu8-settings .st-chatu8-field-col {
-    flex-direction: column;
-    align-items: stretch;
     position: relative;
+}
+
+/* Fields whose only control is a toggle stay on one row to save vertical space.
+   Both the :has() selector and the JS-applied class are supported so older
+   Android WebViews without :has() still get the compact row. */
+#st-chatu8-settings .st-chatu8-field:has(> .st-chatu8-toggle),
+#st-chatu8-settings .st-chatu8-field.st-chatu8-field--toggle-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 32px;
 }
 
 #st-chatu8-settings .st-chatu8-field label,
 #st-chatu8-settings .st-chatu8-field-col label {
     color: var(--st-chatu8-text-primary);
-    font-size: 1rem;
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+
+/* Full-width controls inside the single-column panel */
+#st-chatu8-settings .st-chatu8-field > .st-chatu8-select,
+#st-chatu8-settings .st-chatu8-field > .st-chatu8-text-input,
+#st-chatu8-settings .st-chatu8-field > .st-chatu8-textarea,
+#st-chatu8-settings .st-chatu8-field > .st-chatu8-input-group,
+#st-chatu8-settings .st-chatu8-field > .st-chatu8-range-container,
+#st-chatu8-settings .st-chatu8-field > .st-chatu8-profile-controls,
+#st-chatu8-settings .st-chatu8-field > .st-chatu8-preset-box-wrapper {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
 }
 
 #st-chatu8-settings .st-chatu8-unsaved-warning {
@@ -63,32 +96,22 @@
     width: auto;
 }
 
-/* Constrain the width of controls inside a field for better aesthetics */
+/* Controls may shrink inside flex rows */
 #st-chatu8-settings .st-chatu8-field>.st-chatu8-select,
 #st-chatu8-settings .st-chatu8-field>.st-chatu8-text-input,
-#st-chatu8-settings .st-chatu8-field>.st-chatu8-input-group {
-    max-width: 420px;
+#st-chatu8-settings .st-chatu8-field>.st-chatu8-input-group,
+#st-chatu8-settings .st-chatu8-field>.st-chatu8-profile-controls {
     flex-grow: 1;
     min-width: 0;
     /* Allow shrinking */
 }
-
-#st-chatu8-settings .st-chatu8-field>.st-chatu8-profile-controls {
-    max-width: 480px;
-    flex-grow: 1;
-    min-width: 0;
-}
-
-#st-chatu8-settings .st-chatu8-field>.st-chatu8-text-input {
-    width: auto;
-}
-
 /* Toggle Switch */
 #st-chatu8-settings .st-chatu8-toggle {
     position: relative;
     display: inline-block;
-    width: 50px;
-    height: 28px;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
 }
 
 #st-chatu8-settings .st-chatu8-toggle input {
@@ -106,16 +129,16 @@
     bottom: 0;
     background-color: var(--st-chatu8-bg-tertiary);
     transition: background-color 0.3s ease;
-    border-radius: 28px;
+    border-radius: 24px;
 }
 
 #st-chatu8-settings .st-chatu8-toggle .st-chatu8-slider:before {
     position: absolute;
     content: "";
-    height: 20px;
-    width: 20px;
-    left: 4px;
-    bottom: 4px;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
     background-color: white;
     transition: transform 0.3s ease, background-color 0.3s ease;
     border-radius: 50%;
@@ -126,16 +149,17 @@
 }
 
 #st-chatu8-settings .st-chatu8-toggle input:checked+.st-chatu8-slider:before {
-    transform: translateX(22px);
+    transform: translateX(18px);
 }
 
 /* Range Slider */
 #st-chatu8-settings .st-chatu8-range-container {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-grow: 1;
-    max-width: 400px;
+    width: 100%;
+    max-width: none;
 }
 
 #st-chatu8-settings .st-chatu8-range-slider {
@@ -194,11 +218,13 @@
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     background-color: transparent;
     border: none;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 #st-chatu8-settings .st-chatu8-color-picker::-webkit-color-swatch {
@@ -217,11 +243,15 @@
     background-color: var(--st-chatu8-bg-tertiary);
     border: 1px solid var(--st-chatu8-border-color);
     color: var(--st-chatu8-text-primary);
-    padding: 10px 16px;
+    padding: 6px 11px;
+    min-height: 32px;
     border-radius: 6px;
     cursor: pointer;
     transition: all 0.2s;
-    font-size: 0.95rem;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
 #st-chatu8-settings .st-chatu8-btn:hover,
@@ -282,15 +312,27 @@
     background: var(--st-chatu8-dropdown-bg, var(--st-chatu8-bg-tertiary));
     border: 1px solid var(--st-chatu8-border-color);
     color: var(--st-chatu8-dropdown-text, var(--st-chatu8-text-primary));
-    border-radius: var(--st-chatu8-border-radius);
-    padding: 8px 12px;
+    border-radius: 6px;
+    padding: 6px 10px;
+    min-height: 32px;
+    /* 16px stops Safari iOS from zooming the fixed panel on focus */
+    font-size: 16px;
+    line-height: 1.3;
     transition: border-color 0.2s, box-shadow 0.2s;
     /* Prevent long text from breaking layout */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-width: 120px;
-    /* Prevent squashing to 0 width */
+    min-width: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Scale text back down on wide screens where the iOS zoom issue never applies */
+@media (min-width: 769px) {
+    #st-chatu8-settings .st-chatu8-select {
+        font-size: 0.85rem;
+    }
 }
 
 #st-chatu8-settings .st-chatu8-select:hover {
@@ -324,13 +366,26 @@
     border: 1px solid var(--st-chatu8-border-color);
     color: var(--st-chatu8-text-primary);
     border-radius: 6px;
-    padding: 10px;
+    padding: 6px 10px;
+    min-height: 32px;
+    /* 16px stops Safari iOS from zooming the fixed panel on focus */
+    font-size: 16px;
+    line-height: 1.35;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 769px) {
+    #st-chatu8-settings .st-chatu8-textarea,
+    #st-chatu8-settings .st-chatu8-text-input {
+        font-size: 0.85rem;
+    }
 }
 
 #st-chatu8-settings .st-chatu8-textarea {
     resize: vertical;
-    min-height: 80px;
+    min-height: 64px;
+    padding: 8px 10px;
 }
 
 #st-chatu8-settings .inline-edit-input {

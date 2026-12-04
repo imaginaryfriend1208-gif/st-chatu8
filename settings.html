@@ -2,50 +2,84 @@
     <div id="ch-settings-modal" class="st-chatu8-modal-backdrop" style="display: none;">
         <div class="st-chatu8-modal-content" tabindex="-1">
             <div class="st-chatu8-modal-header">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <h2 style="margin: 0;">Chatu8 <span id="ch-version-display" class="st-chatu8-version-tag"></span><span id="ch-title-update-notification" style="display: none; color: var(--st-chatu8-accent-color); font-weight: bold; font-size: 0.8em;"> (New version available, please update in "About")</span></h2>
+                <div class="st-chatu8-header-title">
+                    <h2>Chatu8 <span id="ch-version-display" class="st-chatu8-version-tag"></span><span id="ch-title-update-notification" style="display: none; color: var(--st-chatu8-accent-color); font-weight: bold; font-size: 0.8em;"> (New version available, please update in "About")</span></h2>
                     <div id="st-chatu8-ai-trigger" class="st-chatu8-ai-heart-icon" title="Open Chatu8 AI Assistant">
                         <img src="/scripts/extensions/third-party/st-chatu8/html/settings/智绘姬头像.png" alt="Chatu8" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges;">
                     </div>
                 </div>
-                <span id="ch-settings-modal-close" class="st-chatu8-modal-close">&times;</span>
+                <div class="st-chatu8-header-actions">
+                    <button type="button" class="st-chatu8-header-btn" id="ch-toggle-theme" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+                    <button type="button" class="st-chatu8-header-btn" id="ch-restore-settings" title="Reset settings" aria-label="Reset settings"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>
+                    <button type="button" class="st-chatu8-header-btn" id="ch-export-settings" title="Export settings" aria-label="Export settings"><i class="fa-solid fa-file-export" aria-hidden="true"></i></button>
+                    <button type="button" class="st-chatu8-header-btn" id="ch-import-settings" title="Import settings" aria-label="Import settings"><i class="fa-solid fa-file-import" aria-hidden="true"></i></button>
+                    <button type="button" id="ch-settings-modal-close" class="st-chatu8-modal-close" title="Close" aria-label="Close settings">&times;</button>
+                </div>
             </div>
             <div class="st-chatu8-settings-layout">
-                <div class="st-chatu8-sidebar">
-                    <div class="st-chatu8-sidebar-header">
-                        <div class="st-chatu8-sidebar-header-buttons">
-                            <button class="st-chatu8-sidebar-btn" id="ch-toggle-theme" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
-                            <button class="st-chatu8-sidebar-btn" id="ch-restore-settings" title="Reset settings"><i class="fa-solid fa-arrow-rotate-left"></i></button>
-                            <button class="st-chatu8-sidebar-btn" id="ch-export-settings" title="Export settings"><i class="fa-solid fa-file-export"></i></button>
-                            <button class="st-chatu8-sidebar-btn" id="ch-import-settings" title="Import settings"><i class="fa-solid fa-file-import"></i></button>
-                        </div>
+                <div class="st-chatu8-groupbar" role="tablist" aria-label="Settings groups">
+                    <button type="button" class="st-chatu8-group-btn active" data-group="general" role="tab" aria-selected="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>
+                        <span>General</span>
+                    </button>
+                    <button type="button" class="st-chatu8-group-btn" data-group="backend" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                        <span>Backend</span>
+                    </button>
+                    <button type="button" class="st-chatu8-group-btn" data-group="video" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+                        <span>Video</span>
+                    </button>
+                    <button type="button" class="st-chatu8-group-btn" data-group="ai" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                        <span>AI</span>
+                    </button>
+                    <button type="button" class="st-chatu8-group-btn" data-group="look" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                        <span>Style</span>
+                    </button>
+                    <button type="button" class="st-chatu8-group-btn" data-group="data" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                        <span>Data</span>
+                    </button>
+                </div>
+                <div class="st-chatu8-navbar" role="tablist" aria-label="Settings tabs">
+                    <div class="st-chatu8-nav-group" data-group="general">
+                        <a href="#" class="st-chatu8-nav-link" data-tab="main" role="tab">General</a>
                     </div>
-                    <nav class="st-chatu8-nav">
-                        <a href="#" class="st-chatu8-nav-link" data-tab="main">General</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="sd">SD</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="novelai">NovelAI</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="comfyui">ComfyUI</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="comfyui_video">ComfyUI Video</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="runninghub">RunningHub</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="runninghub_video">RunningHub Video</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="video_assets">Video Assets</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="video_asset_gen">Asset Generator</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="banana">Banana / Grok</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="llm">LLM</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="vocabulary">Tag Vocabulary</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="knowledgeBase">Knowledge Base</a>
+                    <div class="st-chatu8-nav-group" data-group="backend" hidden>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="sd" role="tab">SD</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="novelai" role="tab">NovelAI</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="comfyui" role="tab">ComfyUI</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="runninghub" role="tab">RunningHub</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="banana" role="tab">Banana / Grok</a>
+                    </div>
+                    <div class="st-chatu8-nav-group" data-group="video" hidden>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="comfyui_video" role="tab">ComfyUI Video</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="runninghub_video" role="tab">RunningHub Video</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="video_assets" role="tab">Video Assets</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="video_asset_gen" role="tab">Asset Generator</a>
+                    </div>
+                    <div class="st-chatu8-nav-group" data-group="ai" hidden>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="llm" role="tab">LLM</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="vocabulary" role="tab">Tag Vocabulary</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="knowledgeBase" role="tab">Knowledge Base</a>
                         <!-- World Info temporarily hidden
                         <a href="#" class="st-chatu8-nav-link" data-tab="worldbook">World Info</a>
                         -->
-                        <a href="#" class="st-chatu8-nav-link" data-tab="character">Character Manager</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="theme">Theme</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="fab">Floating Button</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="image-cache">Image Cache</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="regex">Regex</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="about">About <span id="ch-update-indicator" class="st-chatu8-update-indicator" style="display: none;" title="New version available!">!</span></a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="log">Logs</a>
-                        <a href="#" class="st-chatu8-nav-link" data-tab="send_data">Send Data</a>
-                    </nav>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="character" role="tab">Character Manager</a>
+                    </div>
+                    <div class="st-chatu8-nav-group" data-group="look" hidden>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="theme" role="tab">Theme</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="fab" role="tab">Floating Button</a>
+                    </div>
+                    <div class="st-chatu8-nav-group" data-group="data" hidden>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="image-cache" role="tab">Image Cache</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="regex" role="tab">Regex</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="send_data" role="tab">Send Data</a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="about" role="tab">About <span id="ch-update-indicator" class="st-chatu8-update-indicator" style="display: none;" title="New version available!">!</span></a>
+                        <a href="#" class="st-chatu8-nav-link" data-tab="log" role="tab">Logs</a>
+                    </div>
                 </div>
                 <div class="st-chatu8-content">
                     <!-- Tab content will be loaded here dynamically -->

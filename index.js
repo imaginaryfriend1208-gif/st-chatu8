@@ -12518,20 +12518,20 @@ function applySettingsPanelMobileLayout() {
   const panel = $("#ch-settings-modal");
   if (!panel.length || !panel.is(":visible")) return;
   const content = panel.find(".st-chatu8-modal-content");
-  if (window.innerWidth <= 768) {
-    const { topBound, availableHeight } = getMobileLayoutBounds(document);
-    panel.css({ "align-items": "start" });
-    content.css({
-      "margin-top": `${topBound}px`,
-      "height": `${availableHeight}px`
-    });
-  } else {
-    panel.css({ "align-items": "" });
-    content.css({
-      "margin-top": "",
-      "height": ""
-    });
+  if (window.innerWidth > 768) {
+    panel.css({ "align-items": "", "padding-top": "" });
+    content.css({ "margin-top": "", "height": "", "max-height": "" });
+    return;
   }
+  const vv = window.visualViewport;
+  const viewportHeight = Math.round(vv?.height || window.innerHeight);
+  const offsetTop = Math.round(vv?.offsetTop || 0);
+  panel.css({ "align-items": "start", "padding-top": `${Math.max(0, offsetTop)}px` });
+  content.css({
+    "margin-top": "",
+    "height": `${viewportHeight}px`,
+    "max-height": `${viewportHeight}px`
+  });
 }
 function showSettingsPanel() {
   const settings3 = extension_settings4[extensionName];
@@ -12559,6 +12559,12 @@ function showSettingsPanel() {
     };
     window.addEventListener("resize", settingsPanelResizeHandler, { passive: true });
     window.addEventListener("orientationchange", settingsPanelResizeHandler, { passive: true });
+    // iOS opens the keyboard without changing window.innerHeight, so the panel
+    // must follow visualViewport to stay above the keyboard.
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", settingsPanelResizeHandler, { passive: true });
+      window.visualViewport.addEventListener("scroll", settingsPanelResizeHandler, { passive: true });
+    }
   }
   panel.find(".st-chatu8-modal-content").focus();
 }
@@ -12568,11 +12574,16 @@ function hideSettingsPanel() {
   panel.css({ "align-items": "", "padding-top": "" });
   panel.find(".st-chatu8-modal-content").css({
     "margin-top": "",
-    "height": ""
+    "height": "",
+    "max-height": ""
   });
   if (settingsPanelResizeHandler) {
     window.removeEventListener("resize", settingsPanelResizeHandler);
     window.removeEventListener("orientationchange", settingsPanelResizeHandler);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener("resize", settingsPanelResizeHandler);
+      window.visualViewport.removeEventListener("scroll", settingsPanelResizeHandler);
+    }
     settingsPanelResizeHandler = null;
   }
 }
@@ -117087,6 +117098,7 @@ async function loadAllTabsContent(container) {
       return `<div id="st-chatu8-tab-${tabId}" class="st-chatu8-tab-content" data-tab-id="${tabId}">${html}</div>`;
     }).join("");
     container.innerHTML = finalHtml;
+    markToggleOnlyFields(container);
     try {
       initHelpTipInteractions();
       injectHelpTips(container);
@@ -117135,8 +117147,72 @@ function updateModeNavVisibility(settingsModal) {
     }
   });
   if (activeTabHidden) {
-    settingsModal.find('.st-chatu8-nav-link[data-tab="main"]').trigger("click");
+    // Stay inside the group the user is already looking at; only fall back to
+    // General when that whole group became unreachable.
+    const $activeGroup = settingsModal.find(".st-chatu8-nav-link.active").closest(".st-chatu8-nav-group");
+    const $sibling = $activeGroup.find(".st-chatu8-nav-link").filter(function() {
+      return this.style.display !== "none";
+    }).first();
+    if ($sibling.length) {
+      $sibling.trigger("click");
+    } else {
+      settingsModal.find('.st-chatu8-nav-link[data-tab="main"]').trigger("click");
+    }
   }
+  refreshGroupBarVisibility(settingsModal);
+  markToggleOnlyFields(settingsModal[0]);
+}
+function markToggleOnlyFields(root) {
+  if (!root) return;
+  root.querySelectorAll(".st-chatu8-field, .st-chatu8-field-col").forEach((field) => {
+    if (field.classList.contains("st-chatu8-field--toggle-row")) return;
+    const children = Array.prototype.filter.call(
+      field.children,
+      (el) => el.tagName !== "LABEL"
+    );
+    if (children.length === 1 && children[0].classList.contains("st-chatu8-toggle")) {
+      field.classList.add("st-chatu8-field--toggle-row");
+    }
+  });
+}
+function activateSettingsGroup(settingsModal, groupName, { switchTab = true } = {}) {
+  const $groups = settingsModal.find(".st-chatu8-nav-group");
+  const $target = $groups.filter(`[data-group="${groupName}"]`);
+  if (!$target.length) return;
+  $groups.attr("hidden", "hidden");
+  $target.removeAttr("hidden");
+  const $buttons = settingsModal.find(".st-chatu8-group-btn");
+  $buttons.removeClass("active").attr("aria-selected", "false");
+  $buttons.filter(`[data-group="${groupName}"]`).addClass("active").attr("aria-selected", "true");
+  if (!switchTab) return;
+  const $active = $target.find(".st-chatu8-nav-link.active");
+  const activeVisible = $active.length && $active[0].style.display !== "none";
+  if (activeVisible) return;
+  const $firstVisible = $target.find(".st-chatu8-nav-link").filter(function() {
+    return this.style.display !== "none";
+  }).first();
+  if ($firstVisible.length) {
+    $firstVisible.trigger("click");
+  }
+}
+function syncGroupBarToActiveTab(settingsModal) {
+  const $active = settingsModal.find(".st-chatu8-nav-link.active");
+  if (!$active.length) return;
+  const groupName = $active.closest(".st-chatu8-nav-group").data("group") || $active.data("group");
+  if (groupName) {
+    activateSettingsGroup(settingsModal, groupName, { switchTab: false });
+  }
+}
+function refreshGroupBarVisibility(settingsModal) {
+  settingsModal.find(".st-chatu8-group-btn").each(function() {
+    const groupName = $(this).data("group");
+    const $group = settingsModal.find(`.st-chatu8-nav-group[data-group="${groupName}"]`);
+    const hasVisibleTab = $group.find(".st-chatu8-nav-link").filter(function() {
+      return this.style.display !== "none";
+    }).length > 0;
+    $(this).toggle(hasVisibleTab);
+  });
+  syncGroupBarToActiveTab(settingsModal);
 }
 function updateGenerationModeHandlers() {
   replaceWithSd();
@@ -117689,6 +117765,10 @@ async function initUI({ check_update: check_update2 }) {
       checkbox.prop("checked", !checkbox.prop("checked")).trigger("change");
     }
   });
+  settingsModal.on("click", ".st-chatu8-group-btn", function(e) {
+    e.preventDefault();
+    activateSettingsGroup(settingsModal, $(this).data("group"));
+  });
   settingsModal.find(".st-chatu8-nav-link").on("click", function(e) {
     e.preventDefault();
     const tabId = $(this).data("tab");
@@ -117697,6 +117777,7 @@ async function initUI({ check_update: check_update2 }) {
     }
     settingsModal.find(".st-chatu8-nav-link").removeClass("active");
     $(this).addClass("active");
+    syncGroupBarToActiveTab(settingsModal);
     const tabContents = settingsModal.find(".st-chatu8-content > .st-chatu8-tab-content");
     tabContents.removeClass("active");
     const targetTab = settingsModal.find(`#st-chatu8-tab-${tabId}`);
@@ -117742,6 +117823,7 @@ async function initUI({ check_update: check_update2 }) {
     const firstTabId = firstLink.data("tab");
     settingsModal.find(`#st-chatu8-tab-${firstTabId}`).addClass("active");
   }
+  syncGroupBarToActiveTab(settingsModal);
   initPromptReplaceControls(settingsModal);
   initPromptTriggerControls(settingsModal);
   setupWorldBookEventListener();
