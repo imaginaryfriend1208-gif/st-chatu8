@@ -14,6 +14,11 @@
  * 本代码虽已公开，但公开绝不代表可以被随意剽窃或未经授权滥用。
  * 原作者享有完整著作权，对于任何恶意抄袭或侵权行为，保留随时追究的权利。
  * 尊重原创，从你我做起。
+ *
+ * 【Modified Notice (AFPL v9 §2(c)(i))】
+ * Modified by Venom / Imaginary-Friend on 2026-12-04:
+ * Add optional IF-VenoComfy Style integration on the A1111 (SD) branch
+ * (Direct auth fix, capability detection, style selector & veno_style_id payload).
  * ====================================================
  */
 import { saveSettingsDebounced as saveSettingsDebounced2 } from "../../../../script.js";
@@ -2490,6 +2495,8 @@ var init_config = __esm({
       cache: "1",
       sdUrl: "http://localhost:7860",
       st_chatu8_sd_auth: "",
+      sd_veno_style_scope: "mine",
+      sd_veno_style_id: "",
       comfyuiUrl: "http://localhost:8188",
       comfyui_max_concurrency: 10,
       comfyui_timeout: 1800,
@@ -8844,15 +8851,211 @@ function stringToBase64(str) {
   return btoa(binString);
 }
 function getsdAuth() {
-  return `Basic ${stringToBase64(extension_settings3[extensionName].st_chatu8_sd_auth)}`;
+  const raw = String(extension_settings3[extensionName]?.st_chatu8_sd_auth ?? "").trim();
+  if (!raw) return "";
+  if (/^(Basic|Bearer)\s+/i.test(raw)) return raw;
+  return `Basic ${stringToBase64(raw.includes(":") ? raw : `${raw}:`)}`;
+}
+var venoStyleRuntime = {
+  requestSeq: 0,
+  abortController: null,
+  capabilityUrl: "",
+  capabilityAuth: "",
+  supported: false,
+  styles: [],
+  loadedScope: "",
+  loadedFingerprint: ""
+};
+function getVenoConnectionFingerprint(sdUrl, sdAuth) {
+  const cleanUrl = String(sdUrl || "").trim().replace(/\/+$/, "");
+  const cleanAuth = String(sdAuth || "").trim();
+  return `${cleanUrl}||${cleanAuth}`;
+}
+function clearVenoStyleRuntime(settingsObj, opts = {}) {
+  venoStyleRuntime.requestSeq += 1;
+  if (venoStyleRuntime.abortController) {
+    try {
+      venoStyleRuntime.abortController.abort();
+    } catch {
+    }
+    venoStyleRuntime.abortController = null;
+  }
+  venoStyleRuntime.capabilityUrl = "";
+  venoStyleRuntime.capabilityAuth = "";
+  venoStyleRuntime.supported = false;
+  venoStyleRuntime.styles = [];
+  venoStyleRuntime.loadedScope = "";
+  venoStyleRuntime.loadedFingerprint = "";
+  if (settingsObj && opts.clearSelection !== false) {
+    settingsObj.sd_veno_style_id = "";
+  }
+  if (typeof renderVenoStyleControls === "function") {
+    renderVenoStyleControls(opts.statusText || "");
+  }
+}
+function formatVenoStyleOptionLabel(style, duplicateNames) {
+  const name = String(style.name || style.id);
+  const shortId = String(style.id || "").slice(-6);
+  const metaParts = [];
+  if (style.family) metaParts.push(style.family);
+  if (style.visibility === "community" && style.ownerName) metaParts.push(`@${style.ownerName}`);
+  if (duplicateNames.has(name.toLowerCase()) && shortId) metaParts.push(`#${shortId}`);
+  return metaParts.length > 0 ? `${name} (${metaParts.join(" · ")})` : name;
+}
+function renderVenoStyleControls(statusText = "") {
+  if (typeof document === "undefined") return;
+  const scopeRow = document.getElementById("venoStyleScopeRow");
+  const selectRow = document.getElementById("venoStyleSelectRow");
+  const statusRow = document.getElementById("venoStyleStatusRow");
+  const scopeEl = document.getElementById("sd_veno_style_scope");
+  const selectEl = document.getElementById("sd_veno_style_id");
+  const statusEl = document.getElementById("sd_veno_style_status");
+  const settingsObj = extension_settings3[extensionName] || {};
+  const visible = Boolean(venoStyleRuntime.supported);
+  if (scopeRow) scopeRow.style.display = visible ? "" : "none";
+  if (selectRow) selectRow.style.display = visible ? "" : "none";
+  if (statusRow) statusRow.style.display = visible && statusText ? "" : "none";
+  if (statusEl) statusEl.textContent = statusText || "";
+  if (scopeEl) {
+    const scopeVal = settingsObj.sd_veno_style_scope === "community" ? "community" : "mine";
+    scopeEl.value = scopeVal;
+  }
+  if (selectEl) {
+    const selectedId = String(settingsObj.sd_veno_style_id || "");
+    selectEl.innerHTML = "";
+    const noneOpt = document.createElement("option");
+    noneOpt.value = "";
+    noneOpt.textContent = "Kh\xF4ng d\xF9ng style";
+    selectEl.appendChild(noneOpt);
+    const nameCounts = new Map();
+    for (const s of venoStyleRuntime.styles) {
+      const k = String(s.name || s.id).toLowerCase();
+      nameCounts.set(k, (nameCounts.get(k) || 0) + 1);
+    }
+    const dupNames = new Set([...nameCounts.entries()].filter(([, c]) => c > 1).map(([k]) => k));
+    for (const style of venoStyleRuntime.styles) {
+      const opt = document.createElement("option");
+      opt.value = String(style.id);
+      opt.textContent = formatVenoStyleOptionLabel(style, dupNames);
+      opt.title = `${style.name} [${style.id}]`;
+      selectEl.appendChild(opt);
+    }
+    const stillValid = selectedId && venoStyleRuntime.styles.some((s) => String(s.id) === selectedId);
+    selectEl.value = stillValid ? selectedId : "";
+    if (selectedId && !stillValid) {
+      settingsObj.sd_veno_style_id = "";
+    }
+  }
+}
+async function refreshVenoStylesList(baseUrlInput, scopeOverride) {
+  const settingsObj = extension_settings3[extensionName] || {};
+  const cleanUrl = String(baseUrlInput ?? settingsObj.sdUrl ?? "").trim().replace(/\/+$/, "");
+  const rawAuth = String(settingsObj.st_chatu8_sd_auth ?? "").trim();
+  const scope = (scopeOverride || settingsObj.sd_veno_style_scope) === "community" ? "community" : "mine";
+  const fingerprint = getVenoConnectionFingerprint(cleanUrl, rawAuth);
+  if (!cleanUrl || settingsObj.client === "jiuguan") {
+    clearVenoStyleRuntime(settingsObj, { clearSelection: true, statusText: "" });
+    return { supported: false, styles: [] };
+  }
+  const reqSeq = ++venoStyleRuntime.requestSeq;
+  if (venoStyleRuntime.abortController) {
+    try {
+      venoStyleRuntime.abortController.abort();
+    } catch {
+    }
+  }
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  venoStyleRuntime.abortController = controller;
+  const authHeader = getsdAuth();
+  const headers = {
+    "Accept": "application/json",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache"
+  };
+  if (authHeader) headers["Authorization"] = authHeader;
+  const isStale = () => {
+    const curSettings = extension_settings3[extensionName] || {};
+    return reqSeq !== venoStyleRuntime.requestSeq || getVenoConnectionFingerprint(curSettings.sdUrl, curSettings.st_chatu8_sd_auth) !== fingerprint;
+  };
+  try {
+    const optsRes = await fetch(`${cleanUrl}/sdapi/v1/options`, {
+      method: "GET",
+      headers,
+      signal: controller ? controller.signal : void 0
+    });
+    if (isStale()) return { stale: true, supported: false, styles: [] };
+    if (!optsRes.ok) {
+      venoStyleRuntime.supported = false;
+      venoStyleRuntime.styles = [];
+      renderVenoStyleControls("");
+      return { supported: false, styles: [] };
+    }
+    const optsData = await optsRes.json();
+    if (isStale()) return { stale: true, supported: false, styles: [] };
+    if (!optsData || optsData.veno_style_support !== true) {
+      venoStyleRuntime.supported = false;
+      venoStyleRuntime.styles = [];
+      settingsObj.sd_veno_style_id = "";
+      renderVenoStyleControls("");
+      return { supported: false, styles: [] };
+    }
+    const stylesEndpoint = typeof optsData.veno_styles_endpoint === "string" && optsData.veno_styles_endpoint.startsWith("/") ? optsData.veno_styles_endpoint : "/api/v1/styles";
+    const stylesRes = await fetch(`${cleanUrl}${stylesEndpoint}?scope=${encodeURIComponent(scope)}&limit=200`, {
+      method: "GET",
+      headers,
+      signal: controller ? controller.signal : void 0
+    });
+    if (isStale()) return { stale: true, supported: false, styles: [] };
+    if (!stylesRes.ok) {
+      const errText = await stylesRes.text();
+      venoStyleRuntime.supported = true;
+      venoStyleRuntime.capabilityUrl = cleanUrl;
+      venoStyleRuntime.capabilityAuth = rawAuth;
+      venoStyleRuntime.styles = [];
+      renderVenoStyleControls(`L\u1ED7i t\u1EA3i style (${stylesRes.status}): ${errText.slice(0, 120)}`);
+      return { supported: true, styles: [], error: errText };
+    }
+    const stylesJson = await stylesRes.json();
+    if (isStale()) return { stale: true, supported: false, styles: [] };
+    const list = Array.isArray(stylesJson?.styles) ? stylesJson.styles : [];
+    venoStyleRuntime.supported = true;
+    venoStyleRuntime.capabilityUrl = cleanUrl;
+    venoStyleRuntime.capabilityAuth = rawAuth;
+    venoStyleRuntime.styles = list;
+    venoStyleRuntime.loadedScope = scope;
+    venoStyleRuntime.loadedFingerprint = fingerprint;
+    renderVenoStyleControls(list.length > 0 ? `\u0110\xE3 t\u1EA3i ${list.length} style (${scope === "mine" ? "Style c\u1EE7a t\xF4i" : "C\u1ED9ng \u0111\u1ED3ng"}).` : `Kh\xF4ng c\xF3 style n\xE0o trong m\u1EE5c ${scope === "mine" ? "Style c\u1EE7a t\xF4i" : "C\u1ED9ng \u0111\u1ED3ng"}.`);
+    return { supported: true, styles: list };
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      return { stale: true, supported: false, styles: [] };
+    }
+    if (!isStale()) {
+      venoStyleRuntime.supported = false;
+      venoStyleRuntime.styles = [];
+      renderVenoStyleControls("");
+    }
+    return { supported: false, styles: [], error: err ? err.message : String(err) };
+  }
+}
+function isVenoStyleActiveForConnection(settingsObj, cleanUrl) {
+  const styleId = String(settingsObj?.sd_veno_style_id || "").trim();
+  if (!styleId) return false;
+  if (settingsObj?.client === "jiuguan") return false;
+  return Boolean(
+    venoStyleRuntime.supported &&
+    venoStyleRuntime.capabilityUrl === cleanUrl &&
+    venoStyleRuntime.capabilityAuth === String(settingsObj?.st_chatu8_sd_auth || "").trim()
+  );
 }
 async function getSDMode(sdurl) {
   try {
     const url = new URL(sdurl);
     url.pathname = "/sdapi/v1/options";
+    const authHeader = getsdAuth();
     const result = await fetch(url, {
       method: "GET",
-      headers: { "Authorization": getsdAuth() }
+      headers: authHeader ? { "Authorization": authHeader } : {}
     });
     if (!result.ok) {
       const errorText = await result.text();
@@ -8872,9 +9075,10 @@ async function setSDMode(sdurl, model) {
     async function getProgress(sdurl2) {
       const url2 = new URL(sdurl2);
       url2.pathname = "/sdapi/v1/progress";
+      const authHeader2 = getsdAuth();
       const result2 = await fetch(url2, {
         method: "GET",
-        headers: { "Authorization": getsdAuth() }
+        headers: authHeader2 ? { "Authorization": authHeader2 } : {}
       });
       return await result2.json();
     }
@@ -8885,12 +9089,17 @@ async function setSDMode(sdurl, model) {
     const options = {
       sd_model_checkpoint: model
     };
+    const authHeader = getsdAuth();
+    const postHeaders = {
+      "Content-Type": "application/json"
+    };
+    if (authHeader) {
+      postHeaders["Authorization"] = authHeader;
+    }
     const result = await fetch(url, {
       method: "POST",
       body: JSON.stringify(options),
-      headers: {
-        "Content-Type": "application/json"
-      }
+      headers: postHeaders
     });
     if (!result.ok) {
       const errorText = await result.text();
@@ -73855,7 +74064,8 @@ function browseConfigPath(dotPath) {
   if (error) return error;
   if (target === null || target === void 0 || typeof target !== "object") {
     const valType = target === null ? "null" : typeof target;
-    const strVal = String(target);
+    const isSensitiveLeaf = /(?:^|\.)(st_chatu8_sd_auth|novelaiApi|api_key|apiKey|runninghub_apiKey|ai_token)$/i.test(originalPath || "");
+    const strVal = isSensitiveLeaf ? (target ? "[REDACTED]" : "") : String(target);
     if (strVal.length > 2e3) {
       return `\u8DEF\u5F84 "${originalPath}" \u662F\u4E00\u4E2A ${valType} \u7C7B\u578B\u7684\u53F6\u5B50\u503C (${strVal.length}\u5B57\u7B26)\uFF0C\u5185\u5BB9\u8FC7\u957F\u5DF2\u622A\u65AD\u3002\u524D 2000 \u5B57\u7B26\u9884\u89C8:
 ${strVal.substring(0, 2e3)}
@@ -73879,7 +74089,8 @@ ${strVal.substring(0, 2e3)}
     const desc = ConfigDescriptions[key] || ConfigDescriptions[fullKey] || "";
     let preview = "";
     if (childType === "string" || childType === "number" || childType === "boolean") {
-      const val = String(child);
+      const isSensitiveKey = /^(st_chatu8_sd_auth|novelaiApi|api_key|apiKey|runninghub_apiKey|ai_token)$/i.test(key);
+      const val = isSensitiveKey ? (child ? "[REDACTED]" : "") : String(child);
       preview = val.length > 80 ? ` = "${val.substring(0, 80)}..."` : ` = "${val}"`;
     }
     const descPart = desc ? `  // ${desc}` : "";
@@ -73895,6 +74106,9 @@ function readConfigPath(dotPath) {
   if (error) return error;
   if (target === null || target === void 0) {
     return `\u8DEF\u5F84 "${originalPath}" \u7684\u503C\u4E3A: ${String(target)}`;
+  }
+  if (/(?:^|\.)(st_chatu8_sd_auth|novelaiApi|api_key|apiKey|runninghub_apiKey|ai_token)$/i.test(originalPath)) {
+    return `\u8DEF\u5F84 "${originalPath}" \u7684\u503C\u4E3A: ${target ? "[REDACTED]" : ""}`;
   }
   if (typeof target === "object") {
     try {
@@ -82311,9 +82525,10 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
   change = processCharacterPrompt(change);
   link = await stripChineseAnnotations(link);
   change = await stripChineseAnnotations(change);
-  const url = extension_settings59[extensionName].sdUrl.trim();
   const extension_settingss = extension_settings59[extensionName];
-  addLog(`\u6B63\u5728\u901A\u8FC7sdwebui\u751F\u6210\u56FE\u7247...\u5BA2\u6237\u7AEF\u4E3A${extension_settingss.client},\u6A21\u578B\u4E3A${extension_settingss.sd_cchatu_8_model}`);
+  const url = removeTrailingSlash(String(extension_settingss.sdUrl || "").trim());
+  const selectedVenoStyleId = isVenoStyleActiveForConnection(extension_settingss, url) ? String(extension_settingss.sd_veno_style_id || "").trim() : "";
+  addLog(`\u6B63\u5728\u901A\u8FC7sdwebui\u751F\u6210\u56FE\u7247...\u5BA2\u6237\u7AEF\u4E3A${extension_settingss.client},\u6A21\u578B\u4E3A${extension_settingss.sd_cchatu_8_model}${selectedVenoStyleId ? `, VenoStyle=${selectedVenoStyleId}` : ""}`);
   let promptForGeneration = change && change.trim() !== "" ? change : link;
   const _sd_base_yushe_id = getRandomYusheId("yusheid_sd");
   const _sd_trigger_res = resolvePromptTriggers(promptForGeneration, _sd_base_yushe_id, {
@@ -82388,10 +82603,16 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
     console.log("[SD] \u5408\u5E76\u667A\u7ED8\u59EC\u989D\u5916\u8D1F\u9762\u63D0\u793A\u8BCD:", trimmedExtra);
   }
   addLog(`\u8D1F\u9762\u4E3A: ${negative_prompt}`);
-  extension_settings59["sd"]["auto_url"] = url;
-  await saveSettingsDebounced33();
+  const configuredSdModel = String(extension_settingss.sd_cchatu_8_model || "").trim();
+  const hasExplicitSdModel = Boolean(configuredSdModel && configuredSdModel !== "\u8FDE\u63A5\u540E\u9009\u62E9");
   try {
-    if (extension_settingss.client === "jiuguan") {
+    if (selectedVenoStyleId) {
+      addLog(`[VenoStyle] Using style ${selectedVenoStyleId}; skipping set-model so key default model stays unchanged.`);
+    } else if (extension_settingss.client === "jiuguan") {
+      if (extension_settings59["sd"]) {
+        extension_settings59["sd"]["auto_url"] = url;
+        await saveSettingsDebounced33();
+      }
       const readmodel = await fetch("/api/sd/get-model", {
         method: "POST",
         body: JSON.stringify({
@@ -82411,15 +82632,15 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
       }
       console.log("cmodel22222222", cmodel);
       console.log("extension_settingss.sd_cchatu_8_model", extension_settingss.sd_cchatu_8_model);
-      if (cleanCmodel != extension_settingss.sd_cchatu_8_model) {
-        addLog(`\u6B63\u5728\u8BBE\u7F6E\u6A21\u578B\u4E3A${extension_settingss.sd_cchatu_8_model}...`);
-        toastr.info(`\u6B63\u5728\u8BBE\u7F6E\u6A21\u578B...\u4E3A${extension_settingss.sd_cchatu_8_model}`);
+      if (hasExplicitSdModel && cleanCmodel != configuredSdModel) {
+        addLog(`\u6B63\u5728\u8BBE\u7F6E\u6A21\u578B\u4E3A${configuredSdModel}...`);
+        toastr.info(`\u6B63\u5728\u8BBE\u7F6E\u6A21\u578B...\u4E3A${configuredSdModel}`);
         const response = await fetch("/api/sd/set-model", {
           method: "POST",
           body: JSON.stringify({
             auth: extension_settingss.st_chatu8_sd_auth ? extension_settingss.st_chatu8_sd_auth : "",
             url,
-            model: extension_settingss.sd_cchatu_8_model
+            model: configuredSdModel
           }),
           headers: getRequestHeaders(window.token)
         });
@@ -82427,13 +82648,13 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
           addLog(`\u5207\u6362\u6A21\u578B\u5931\u8D25: ${response.status} ${response.statusText}`);
           throw new Error(`\u5207\u6362\u6A21\u578B\u5931\u8D25: ${response.status} ${response.statusText}`);
         }
-        toastr.info(`\u8BBE\u7F6E\u6A21\u578B...\u4E3A${extension_settingss.sd_cchatu_8_model}\u6210\u529F`);
+        toastr.info(`\u8BBE\u7F6E\u6A21\u578B...\u4E3A${configuredSdModel}\u6210\u529F`);
       }
-    } else {
+    } else if (hasExplicitSdModel) {
       let nowmode = await getSDMode(url);
-      if (nowmode != extension_settingss.sd_cchatu_8_model) {
-        addLog(`\u6B63\u5728\u5207\u6362\u6A21\u578B\u4E3A${extension_settingss.sd_cchatu_8_model}...`);
-        await setSDMode(url, extension_settingss.sd_cchatu_8_model);
+      if (nowmode != configuredSdModel) {
+        addLog(`\u6B63\u5728\u5207\u6362\u6A21\u578B\u4E3A${configuredSdModel}...`);
+        await setSDMode(url, configuredSdModel);
       }
     }
   } catch (error) {
@@ -82447,22 +82668,27 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
   if (seedSetting !== "" && seedSetting !== null && !isNaN(Number(seedSetting)) && Number(seedSetting) >= 0) {
     seed = Number(seedSetting);
   }
+  const toNumOrRaw = (val) => {
+    if (val === "" || val === null || val === void 0) return val;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : val;
+  };
   let payload = {
     prompt: prompt2,
     negative_prompt,
     sampler_name: extension_settingss.sd_cchatu_8_samplerName,
     scheduler: extension_settingss.sd_cchatu_8_scheduler,
-    steps: extension_settingss.sd_csteps,
-    cfg_scale: extension_settingss.sdCfgScale,
-    width: Xwidth ? Xwidth : extension_settingss.sd_cwidth,
-    height: Xheight ? Xheight : extension_settingss.sd_cheight,
+    steps: toNumOrRaw(extension_settingss.sd_csteps),
+    cfg_scale: toNumOrRaw(extension_settingss.sdCfgScale),
+    width: toNumOrRaw(Xwidth ? Xwidth : extension_settingss.sd_cwidth),
+    height: toNumOrRaw(Xheight ? Xheight : extension_settingss.sd_cheight),
     restore_faces: isSettingTrue2(extension_settingss.restoreFaces),
     enable_hr: isSettingTrue2(extension_settingss.sd_chires_fix),
     hr_upscaler: extension_settingss.sd_cchatu_8_upscaler,
-    hr_scale: extension_settingss.sd_cupscale_factor,
+    hr_scale: toNumOrRaw(extension_settingss.sd_cupscale_factor),
     hr_additional_modules: [],
-    denoising_strength: extension_settingss.sd_cdenoising_strength,
-    hr_second_pass_steps: extension_settingss.sd_chires_steps,
+    denoising_strength: toNumOrRaw(extension_settingss.sd_cdenoising_strength),
+    hr_second_pass_steps: toNumOrRaw(extension_settingss.sd_chires_steps),
     seed,
     override_settings: {
       CLIP_stop_at_last_layers: Number(extension_settingss.sd_cclip_skip),
@@ -82474,6 +82700,9 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
     do_not_save_grid: false,
     do_not_save_samples: false
   };
+  if (selectedVenoStyleId) {
+    payload.veno_style_id = selectedVenoStyleId;
+  }
   addLog(`restore_faces \u8138\u90E8\u4FEE\u590D \u4E3A${payload.restore_faces}`);
   addLog(`enable_hr \u9AD8\u6E05\u4FEE\u590D \u4E3A${payload.enable_hr}`);
   if (isSettingTrue2(extension_settingss.sd_cadetailer)) {
@@ -82581,9 +82810,20 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
       });
       if (!response.ok) {
         const errorText = await response.text();
+        let displayDetail = errorText;
+        try {
+          const parsedErr = JSON.parse(errorText);
+          if (parsedErr && (parsedErr.error || parsedErr.message)) {
+            displayDetail = [parsedErr.error, parsedErr.message].filter(Boolean).join(": ");
+          }
+        } catch {
+        }
         addLog(`SD API \u8FD4\u56DE\u9519\u8BEF\u3002\u72B6\u6001\u7801: ${response.status}\u3002\u54CD\u5E94\u5185\u5BB9: ${errorText}`);
         console.log("\u54CD\u5E94\u5185\u5BB9:", errorText);
-        throw new Error(`\u8BF7\u6C42\u5931\u8D25,\u72B6\u6001\u7801: ${response.status}, \u8BE6\u60C5: ${errorText}`);
+        if (!isPluginToastDisabled() && typeof toastr !== "undefined" && toastr.error) {
+          toastr.error(`${displayDetail || `HTTP ${response.status}`}`, selectedVenoStyleId ? "VenoComfy Style Error" : "SD API Error");
+        }
+        throw new Error(`\u8BF7\u6C42\u5931\u8D25,\u72B6\u6001\u7801: ${response.status}, \u8BE6\u60C5: ${displayDetail}`);
       }
       const r = await response.json();
       if (!r.images || r.images.length === 0) {
@@ -96096,6 +96336,7 @@ async function testSd() {
         loras: []
       };
       await saveFullSdCache(cacheData);
+      clearVenoStyleRuntime(settings3, { clearSelection: true, statusText: "" });
       window.dispatchEvent(new CustomEvent("sd-cache-updated", { detail: cacheData }));
       alert("\u8FDE\u63A5\u6210\u529F");
       addLog(`sd\u6D4B\u8BD5\u94FE\u63A5\u6210\u529F\u7F51\u5740:${baseUrl}`);
@@ -96114,7 +96355,9 @@ async function testSd() {
       loras: "/sdapi/v1/loras"
     };
     try {
-      const results = await Promise.allSettled(Object.values(endpoints).map((endpoint) => fetch(baseUrl + endpoint, { headers: { "Authorization": getsdAuth() } })));
+      const authHeader = getsdAuth();
+      const reqHeaders = authHeader ? { "Authorization": authHeader } : {};
+      const results = await Promise.allSettled(Object.values(endpoints).map((endpoint) => fetch(baseUrl + endpoint, { headers: reqHeaders })));
       const fulfilledResponses = results.map((result) => result.status === "fulfilled" && result.value.ok ? result.value : null);
       if (fulfilledResponses.every((r) => r === null)) {
         const firstError = results.find((r) => r.status === "rejected")?.reason?.message || results.find((r) => r.status === "fulfilled" && !r.value.ok)?.value?.statusText || "\u672A\u77E5\u9519\u8BEF";
@@ -96135,8 +96378,10 @@ async function testSd() {
       };
       await saveFullSdCache(cacheData);
       window.dispatchEvent(new CustomEvent("sd-cache-updated", { detail: cacheData }));
+      await refreshVenoStylesList(baseUrl);
       alert("\u8FDE\u63A5\u6210\u529F");
     } catch (error) {
+      clearVenoStyleRuntime(settings3, { clearSelection: true, statusText: "" });
       alert("SD\u8FDE\u63A5\u6D4B\u8BD5\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5API\u5730\u5740\u548C\u7F51\u7EDC\u8FDE\u63A5\u3002\n\u9519\u8BEF: " + error.message);
       addLog(`"\u6D4B\u8BD5SD\u94FE\u63A5\u5931\u8D25\u7F51\u5740:${baseUrl} \u9519\u8BEF\u8BE6\u60C5:"${JSON.stringify(error)}`);
     }
@@ -96146,6 +96391,22 @@ async function testSd() {
 function initApiConnectionTests(settingsModal) {
   settingsModal.find("#testSd").on("click", testSd);
   settingsModal.find("#testComfyui").on("click", testComfyui);
+  settingsModal.find("#refreshVenoStyles").on("click", async () => {
+    await refreshVenoStylesList();
+  });
+  settingsModal.find("#sd_veno_style_scope").on("change", async function() {
+    const settings3 = extension_settings75[extensionName];
+    const nextScope = $(this).val() === "community" ? "community" : "mine";
+    settings3.sd_veno_style_scope = nextScope;
+    settings3.sd_veno_style_id = "";
+    saveSettingsDebounced45();
+    await refreshVenoStylesList(undefined, nextScope);
+  });
+  settingsModal.find("#sd_veno_style_id").on("change", function() {
+    const settings3 = extension_settings75[extensionName];
+    settings3.sd_veno_style_id = String($(this).val() || "");
+    saveSettingsDebounced45();
+  });
   const comfyUrlInput = settingsModal.find("#comfyuiUrl");
   if (comfyUrlInput.length) {
     comfyUrlInput.on("change", function() {
@@ -117054,6 +117315,7 @@ async function initUI({ check_update: check_update2 }) {
         }
       });
     }
+    renderVenoStyleControls();
     const comfyCache = await getFullComfyuiCache();
     const hasCache = comfyCache && comfyCache.models && comfyCache.models.length > 0;
     const modelSelect2 = document.getElementById("MODEL_NAME");
@@ -117630,7 +117892,7 @@ async function initUI({ check_update: check_update2 }) {
   settingsModal.find("#novelai_size").on("change", () => size_change("novelai"));
   settingsModal.find("#comfyui_size").on("change", () => size_change("comfyui"));
   const allIDs = Object.keys(defaultSettings);
-  const ignoreIDs = ["yushe", "yusheid", "fixedPrompt", "fixedPrompt_end", "negativePrompt", "workers", "workerid", "worker", "themes", "theme_id", "prompt_replace", "prompt_replace_id", "prompt_replace_text", "promptTriggersEnabled", "promptTriggerProfileId", "promptTriggerProfiles", "UCP", "AQT", "nai3CharRef", "nai5PreciseCharRef", "worldBookList", "worldBookList_id", "worldbook_content", "insertOriginalText", "convertToJpegStorage", "randomYushe", "randomVibeGroup", "enablePregen", "zidongdianji", "zidongdianji2"];
+  const ignoreIDs = ["yushe", "yusheid", "fixedPrompt", "fixedPrompt_end", "negativePrompt", "workers", "workerid", "worker", "themes", "theme_id", "prompt_replace", "prompt_replace_id", "prompt_replace_text", "promptTriggersEnabled", "promptTriggerProfileId", "promptTriggerProfiles", "UCP", "AQT", "nai3CharRef", "nai5PreciseCharRef", "worldBookList", "worldBookList_id", "worldbook_content", "insertOriginalText", "convertToJpegStorage", "randomYushe", "randomVibeGroup", "enablePregen", "zidongdianji", "zidongdianji2", "sd_veno_style_scope", "sd_veno_style_id"];
   $("#InformationExtracted, #InformationExtracted_range").on("input", (event) => {
     const value = $(event.target).val();
     $("#InformationExtracted").val(value);
@@ -118168,6 +118430,9 @@ async function initUI({ check_update: check_update2 }) {
         }
         const settingKey = key;
         settings2[settingKey] = value;
+        if (settingKey === "sdUrl" || settingKey === "st_chatu8_sd_auth" || settingKey === "client") {
+          clearVenoStyleRuntime(settings2, { clearSelection: true, statusText: "" });
+        }
         if (settingKey == "scriptEnabled") {
           let conet = getContext23();
           const settings3 = extension_settings116[extensionName];

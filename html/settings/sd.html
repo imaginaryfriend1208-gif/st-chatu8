@@ -171,7 +171,26 @@
         </div>
         <div class="st-chatu8-field">
             <label for="st_chatu8_sd_auth">身份验证</label>
-            <input type="text" id="st_chatu8_sd_auth" class="st-chatu8-text-input" placeholder="例： 用户名:密码">
+            <input type="text" id="st_chatu8_sd_auth" class="st-chatu8-text-input" placeholder="例： 用户名:密码 或 VenoComfy API Key">
+        </div>
+        <div class="st-chatu8-field" id="venoStyleScopeRow" style="display: none;">
+            <label for="sd_veno_style_scope">VenoComfy Style 范围</label>
+            <div class="st-chatu8-profile-controls">
+                <select id="sd_veno_style_scope" class="st-chatu8-select">
+                    <option value="mine">Style của tôi</option>
+                    <option value="community">Cộng đồng</option>
+                </select>
+                <button type="button" id="refreshVenoStyles" class="st-chatu8-btn">Làm mới Style</button>
+            </div>
+        </div>
+        <div class="st-chatu8-field" id="venoStyleSelectRow" style="display: none;">
+            <label for="sd_veno_style_id">VenoComfy Style</label>
+            <select id="sd_veno_style_id" class="st-chatu8-select">
+                <option value="">Không dùng style</option>
+            </select>
+        </div>
+        <div class="st-chatu8-field" id="venoStyleStatusRow" style="display: none;">
+            <small id="sd_veno_style_status" class="st-chatu8-help-text"></small>
         </div>
     </div>
     <div class="st-chatu8-settings-section">
