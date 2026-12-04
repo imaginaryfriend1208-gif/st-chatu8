@@ -1,14 +1,36 @@
 #st-chatu8-settings {
-    /* Non-color variables that are not part of the theme presets */
+    /* Non-color variables that are not part of the theme presets.
+       Radii and font stack follow venoLab (r-lg 18 / r-md 14 / r-sm 10). */
     --st-chatu8-border-radius: 10px;
-    --st-chatu8-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    --st-chatu8-box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
+    --st-chatu8-radius-panel: 14px;
+    --st-chatu8-radius-inset: 9px;
+    --st-chatu8-font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    --st-chatu8-box-shadow: 0 24px 64px rgba(4, 16, 34, 0.56), 0 2px 6px rgba(0, 0, 0, 0.16);
+
+    /* venoLab "Ember Castle" defaults so the panel is themed before applyTheme()
+       runs (and stays usable if it never does). JS overrides these inline. */
+    --st-chatu8-bg-primary: #0C0B0A;
+    --st-chatu8-bg-secondary: #15120F;
+    --st-chatu8-bg-tertiary: #221D18;
+    --st-chatu8-text-primary: #EDE6D8;
+    --st-chatu8-text-secondary: #A99E8E;
+    --st-chatu8-text-highlight: #1A0F09;
+    --st-chatu8-accent-primary: #E0612F;
+    --st-chatu8-accent-secondary: #F58A55;
+    --st-chatu8-danger-primary: #E2745F;
+    --st-chatu8-danger-secondary: #C9604D;
+    --st-chatu8-danger-text: #1A0F09;
+    --st-chatu8-border-color: #322B24;
+    --st-chatu8-dropdown-bg: #100E0C;
+    --st-chatu8-dropdown-text: #EDE6D8;
+    --st-chatu8-dropdown-list-bg: #221D18;
+    --st-chatu8-input-bg: #100E0C;
+    --st-chatu8-input-text: #EDE6D8;
+    --st-chatu8-input-border: #6E6253;
 
     /* Stop iOS from inflating text on rotate, which breaks the fixed layout */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-
-    /* Color variables are now set dynamically via inline styles */
 }
 
 /* Modal Backdrop and Content */
@@ -19,7 +41,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: rgba(4, 16, 34, 0.62);
     display: grid;
     place-items: center;
     font-family: var(--st-chatu8-font-family);
@@ -28,15 +50,44 @@
 #st-chatu8-settings .st-chatu8-modal-content {
     background-color: var(--st-chatu8-bg-primary);
     color: var(--st-chatu8-text-primary);
-    border-radius: var(--st-chatu8-border-radius);
+    border: 1px solid var(--st-chatu8-border-color);
+    border-radius: var(--st-chatu8-radius-panel);
     box-shadow: var(--st-chatu8-box-shadow);
     width: min(92vw, 560px);
     max-width: 560px;
     height: min(88dvh, 800px);
     max-height: 88dvh;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+}
+
+/* Desktop: give the single-column panel more room to breathe */
+@media (min-width: 860px) {
+    #st-chatu8-settings .st-chatu8-modal-content {
+        width: min(90vw, 660px);
+        max-width: 660px;
+        height: min(88dvh, 860px);
+        max-height: 88dvh;
+    }
+}
+
+@media (min-width: 1200px) {
+    #st-chatu8-settings .st-chatu8-modal-content {
+        width: min(80vw, 760px);
+        max-width: 760px;
+        height: min(88dvh, 920px);
+        max-height: 92dvh;
+    }
+
+    /* Keep the form column at a readable measure instead of letting inputs
+       stretch the full width of the wider panel. */
+    #st-chatu8-settings .st-chatu8-content {
+        max-width: 640px;
+        width: 100%;
+        margin-inline: auto;
+    }
 }
 
 #st-chatu8-settings .st-chatu8-modal-content:focus {
@@ -257,15 +308,68 @@
 }
 
 #st-chatu8-settings .st-chatu8-nav-link.active {
-    /* Accent tint + full-strength primary text. White-on-accent measured
-       2.3-4.0:1 across the bundled themes; this pair measures 4.7-10.7:1.
-       The solid border-color fallback keeps the active chip distinguishable on
-       older Android WebViews that do not support color-mix(). */
+    /* Accent tint + full-strength primary text: keeps >=4.5:1 in both venoLab
+       modes, unlike white-on-accent which measured 2.3-4.0:1 on older themes. */
     background-color: var(--st-chatu8-bg-tertiary);
     background-color: color-mix(in srgb, var(--st-chatu8-accent-primary) 18%, var(--st-chatu8-bg-secondary));
     border-color: var(--st-chatu8-accent-primary);
     color: var(--st-chatu8-text-primary);
     font-weight: 600;
+}
+
+/* Light / Dark switch (Theme tab) */
+#st-chatu8-settings .st-chatu8-mode-switch {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--st-chatu8-border-color);
+    border-radius: var(--st-chatu8-border-radius);
+    background-color: var(--st-chatu8-bg-primary);
+}
+
+#st-chatu8-settings .st-chatu8-mode-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--st-chatu8-text-secondary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+#st-chatu8-settings .st-chatu8-mode-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+#st-chatu8-settings .st-chatu8-mode-btn:hover {
+    background-color: var(--st-chatu8-bg-tertiary);
+    color: var(--st-chatu8-text-primary);
+}
+
+#st-chatu8-settings .st-chatu8-mode-btn.active {
+    background-color: var(--st-chatu8-accent-primary);
+    border-color: var(--st-chatu8-accent-primary);
+    color: var(--st-chatu8-text-highlight);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    #st-chatu8-settings .st-chatu8-mode-btn {
+        min-height: 40px;
+        font-size: 0.85rem;
+    }
 }
 
 #st-chatu8-settings .st-chatu8-sidebar-footer {
@@ -346,6 +450,8 @@
 
 #st-chatu8-settings .st-chatu8-settings-section {
     background-color: var(--st-chatu8-bg-secondary);
+    /* venoLab separates surfaces with a hairline as well as a tint step */
+    border: 1px solid var(--st-chatu8-border-color);
     padding: 10px 12px;
     border-radius: var(--st-chatu8-border-radius);
     margin-bottom: 10px;

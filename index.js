@@ -1958,277 +1958,48 @@ var themePresets;
 var init_themePresets = __esm({
   "utils/settings/themePresets.js"() {
     themePresets = {
-      "\u9ED8\u8BA4-\u767D\u5929": {
-        "--st-chatu8-bg-primary": "#f5f5f5",
-        "--st-chatu8-bg-secondary": "#eeeeee",
-        "--st-chatu8-bg-tertiary": "#e9e9e9",
-        "--st-chatu8-text-primary": "#212529",
-        "--st-chatu8-text-secondary": "#6c757d",
-        "--st-chatu8-accent-primary": "#007bff",
-        "--st-chatu8-accent-secondary": "#0056b3",
-        "--st-chatu8-danger-primary": "#dc3545",
-        "--st-chatu8-danger-secondary": "#c82333",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#dee2e6",
-        "--st-chatu8-dropdown-bg": "#eeeeee",
-        "--st-chatu8-dropdown-text": "#212529",
-        "--st-chatu8-dropdown-list-bg": "#ffffff",
-        "--st-chatu8-text-highlight": "#ffffff"
+      // The two modes mirror IF-Venostudio's live palette (public/app.css):
+      // dark = "Ember Castle", light = "Washi Crimson". Custom presets and the
+      // colour pickers were removed; the extension only offers light/dark.
+      "dark": {
+        "--st-chatu8-bg-primary": "#0C0B0A",
+        "--st-chatu8-bg-secondary": "#15120F",
+        "--st-chatu8-bg-tertiary": "#221D18",
+        "--st-chatu8-text-primary": "#EDE6D8",
+        "--st-chatu8-text-secondary": "#A99E8E",
+        "--st-chatu8-accent-primary": "#E0612F",
+        "--st-chatu8-accent-secondary": "#F58A55",
+        "--st-chatu8-danger-primary": "#E2745F",
+        "--st-chatu8-danger-secondary": "#C9604D",
+        "--st-chatu8-danger-text": "#1A0F09",
+        "--st-chatu8-border-color": "#322B24",
+        "--st-chatu8-dropdown-bg": "#100E0C",
+        "--st-chatu8-dropdown-text": "#EDE6D8",
+        "--st-chatu8-dropdown-list-bg": "#221D18",
+        "--st-chatu8-text-highlight": "#1A0F09",
+        "--st-chatu8-input-bg": "#100E0C",
+        "--st-chatu8-input-text": "#EDE6D8",
+        "--st-chatu8-input-border": "#6E6253"
       },
-      "\u9ED8\u8BA4-\u591C\u95F4": {
-        "--st-chatu8-bg-primary": "#0a192f",
-        "--st-chatu8-bg-secondary": "#172a45",
-        "--st-chatu8-bg-tertiary": "#233554",
-        "--st-chatu8-text-primary": "#ff8c00",
-        "--st-chatu8-text-secondary": "#8892b0",
-        "--st-chatu8-accent-primary": "#ff8c00",
-        "--st-chatu8-accent-secondary": "#e67e00",
-        "--st-chatu8-danger-primary": "#dc3545",
-        "--st-chatu8-danger-secondary": "#c82333",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#233554",
-        "--st-chatu8-dropdown-bg": "#172a45",
-        "--st-chatu8-dropdown-text": "#ff8c00",
-        "--st-chatu8-dropdown-list-bg": "#233554",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u6DF1\u6D77\u84DD": {
-        "--st-chatu8-bg-primary": "#0d1b2a",
-        "--st-chatu8-bg-secondary": "#1b263b",
-        "--st-chatu8-bg-tertiary": "#415a77",
-        "--st-chatu8-text-primary": "#e0e1dd",
-        "--st-chatu8-text-secondary": "#778da9",
-        "--st-chatu8-accent-primary": "#00b4d8",
-        "--st-chatu8-accent-secondary": "#0096c7",
-        "--st-chatu8-danger-primary": "#ef476f",
-        "--st-chatu8-danger-secondary": "#d63d5e",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#415a77",
-        "--st-chatu8-dropdown-bg": "#1b263b",
-        "--st-chatu8-dropdown-text": "#e0e1dd",
-        "--st-chatu8-dropdown-list-bg": "#415a77",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u6A31\u82B1\u7C89": {
-        "--st-chatu8-bg-primary": "#fff5f5",
-        "--st-chatu8-bg-secondary": "#ffe4e6",
-        "--st-chatu8-bg-tertiary": "#fecdd3",
-        "--st-chatu8-text-primary": "#881337",
-        "--st-chatu8-text-secondary": "#be185d",
-        "--st-chatu8-accent-primary": "#ec4899",
-        "--st-chatu8-accent-secondary": "#db2777",
-        "--st-chatu8-danger-primary": "#e11d48",
-        "--st-chatu8-danger-secondary": "#be123c",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#fda4af",
-        "--st-chatu8-dropdown-bg": "#ffe4e6",
-        "--st-chatu8-dropdown-text": "#881337",
-        "--st-chatu8-dropdown-list-bg": "#fff5f5",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u68EE\u6797\u7EFF": {
-        "--st-chatu8-bg-primary": "#f0fdf4",
-        "--st-chatu8-bg-secondary": "#dcfce7",
-        "--st-chatu8-bg-tertiary": "#bbf7d0",
-        "--st-chatu8-text-primary": "#14532d",
-        "--st-chatu8-text-secondary": "#166534",
-        "--st-chatu8-accent-primary": "#22c55e",
-        "--st-chatu8-accent-secondary": "#16a34a",
-        "--st-chatu8-danger-primary": "#dc2626",
-        "--st-chatu8-danger-secondary": "#b91c1c",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#86efac",
-        "--st-chatu8-dropdown-bg": "#dcfce7",
-        "--st-chatu8-dropdown-text": "#14532d",
-        "--st-chatu8-dropdown-list-bg": "#f0fdf4",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u85B0\u8863\u8349": {
-        "--st-chatu8-bg-primary": "#faf5ff",
-        "--st-chatu8-bg-secondary": "#f3e8ff",
-        "--st-chatu8-bg-tertiary": "#e9d5ff",
-        "--st-chatu8-text-primary": "#581c87",
-        "--st-chatu8-text-secondary": "#7c3aed",
-        "--st-chatu8-accent-primary": "#a855f7",
-        "--st-chatu8-accent-secondary": "#9333ea",
-        "--st-chatu8-danger-primary": "#dc2626",
-        "--st-chatu8-danger-secondary": "#b91c1c",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#d8b4fe",
-        "--st-chatu8-dropdown-bg": "#f3e8ff",
-        "--st-chatu8-dropdown-text": "#581c87",
-        "--st-chatu8-dropdown-list-bg": "#faf5ff",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u7425\u73C0\u6A59": {
-        "--st-chatu8-bg-primary": "#fffbeb",
-        "--st-chatu8-bg-secondary": "#fef3c7",
-        "--st-chatu8-bg-tertiary": "#fde68a",
-        "--st-chatu8-text-primary": "#78350f",
-        "--st-chatu8-text-secondary": "#b45309",
-        "--st-chatu8-accent-primary": "#f59e0b",
-        "--st-chatu8-accent-secondary": "#d97706",
-        "--st-chatu8-danger-primary": "#dc2626",
-        "--st-chatu8-danger-secondary": "#b91c1c",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#fcd34d",
-        "--st-chatu8-dropdown-bg": "#fef3c7",
-        "--st-chatu8-dropdown-text": "#78350f",
-        "--st-chatu8-dropdown-list-bg": "#fffbeb",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u8D5B\u535A\u670B\u514B": {
-        "--st-chatu8-bg-primary": "#0f0f23",
-        "--st-chatu8-bg-secondary": "#1a1a3e",
-        "--st-chatu8-bg-tertiary": "#2d2d5a",
-        "--st-chatu8-text-primary": "#00ff9f",
-        "--st-chatu8-text-secondary": "#ff00ff",
-        "--st-chatu8-accent-primary": "#00ffff",
-        "--st-chatu8-accent-secondary": "#00cccc",
-        "--st-chatu8-danger-primary": "#ff0055",
-        "--st-chatu8-danger-secondary": "#cc0044",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#ff00ff",
-        "--st-chatu8-dropdown-bg": "#1a1a3e",
-        "--st-chatu8-dropdown-text": "#00ff9f",
-        "--st-chatu8-dropdown-list-bg": "#2d2d5a",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u83AB\u5170\u8FEA": {
-        "--st-chatu8-bg-primary": "#e8e4df",
-        "--st-chatu8-bg-secondary": "#d4cfc7",
-        "--st-chatu8-bg-tertiary": "#c0b9ae",
-        "--st-chatu8-text-primary": "#5c574f",
-        "--st-chatu8-text-secondary": "#7a746a",
-        "--st-chatu8-accent-primary": "#8b9a8b",
-        "--st-chatu8-accent-secondary": "#6d7a6d",
-        "--st-chatu8-danger-primary": "#c4a4a4",
-        "--st-chatu8-danger-secondary": "#a68888",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#ada79d",
-        "--st-chatu8-dropdown-bg": "#d4cfc7",
-        "--st-chatu8-dropdown-text": "#5c574f",
-        "--st-chatu8-dropdown-list-bg": "#e8e4df",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u6697\u591C\u7D2B": {
-        "--st-chatu8-bg-primary": "#13111c",
-        "--st-chatu8-bg-secondary": "#1e1b2e",
-        "--st-chatu8-bg-tertiary": "#2d2844",
-        "--st-chatu8-text-primary": "#e2e0f0",
-        "--st-chatu8-text-secondary": "#a39ec4",
-        "--st-chatu8-accent-primary": "#9d4edd",
-        "--st-chatu8-accent-secondary": "#7b2cbf",
-        "--st-chatu8-danger-primary": "#ff6b6b",
-        "--st-chatu8-danger-secondary": "#ee5a5a",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#3d3764",
-        "--st-chatu8-dropdown-bg": "#1e1b2e",
-        "--st-chatu8-dropdown-text": "#e2e0f0",
-        "--st-chatu8-dropdown-list-bg": "#2d2844",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u51B0\u5DDD\u84DD": {
-        "--st-chatu8-bg-primary": "#f0f9ff",
-        "--st-chatu8-bg-secondary": "#e0f2fe",
-        "--st-chatu8-bg-tertiary": "#bae6fd",
-        "--st-chatu8-text-primary": "#0c4a6e",
-        "--st-chatu8-text-secondary": "#0369a1",
-        "--st-chatu8-accent-primary": "#0ea5e9",
-        "--st-chatu8-accent-secondary": "#0284c7",
-        "--st-chatu8-danger-primary": "#ef4444",
-        "--st-chatu8-danger-secondary": "#dc2626",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#7dd3fc",
-        "--st-chatu8-dropdown-bg": "#e0f2fe",
-        "--st-chatu8-dropdown-text": "#0c4a6e",
-        "--st-chatu8-dropdown-list-bg": "#f0f9ff",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u6696\u6C99\u68D5": {
-        "--st-chatu8-bg-primary": "#fefcfb",
-        "--st-chatu8-bg-secondary": "#f5ebe0",
-        "--st-chatu8-bg-tertiary": "#e3d5ca",
-        "--st-chatu8-text-primary": "#3d2c1e",
-        "--st-chatu8-text-secondary": "#6b5344",
-        "--st-chatu8-accent-primary": "#b08968",
-        "--st-chatu8-accent-secondary": "#9c6644",
-        "--st-chatu8-danger-primary": "#cd5c5c",
-        "--st-chatu8-danger-secondary": "#b54848",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#d5bdaf",
-        "--st-chatu8-dropdown-bg": "#f5ebe0",
-        "--st-chatu8-dropdown-text": "#3d2c1e",
-        "--st-chatu8-dropdown-list-bg": "#fefcfb",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u6781\u5149\u7EFF": {
-        "--st-chatu8-bg-primary": "#0a1612",
-        "--st-chatu8-bg-secondary": "#132520",
-        "--st-chatu8-bg-tertiary": "#1d3830",
-        "--st-chatu8-text-primary": "#6ee7b7",
-        "--st-chatu8-text-secondary": "#34d399",
-        "--st-chatu8-accent-primary": "#10b981",
-        "--st-chatu8-accent-secondary": "#059669",
-        "--st-chatu8-danger-primary": "#f87171",
-        "--st-chatu8-danger-secondary": "#ef4444",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#2d5446",
-        "--st-chatu8-dropdown-bg": "#132520",
-        "--st-chatu8-dropdown-text": "#6ee7b7",
-        "--st-chatu8-dropdown-list-bg": "#1d3830",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u73AB\u7470\u91D1": {
-        "--st-chatu8-bg-primary": "#1a1515",
-        "--st-chatu8-bg-secondary": "#2a2020",
-        "--st-chatu8-bg-tertiary": "#3a2d2d",
-        "--st-chatu8-text-primary": "#f4d4c4",
-        "--st-chatu8-text-secondary": "#d4a494",
-        "--st-chatu8-accent-primary": "#e8a090",
-        "--st-chatu8-accent-secondary": "#d08878",
-        "--st-chatu8-danger-primary": "#e07070",
-        "--st-chatu8-danger-secondary": "#c85858",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#5a4a4a",
-        "--st-chatu8-dropdown-bg": "#2a2020",
-        "--st-chatu8-dropdown-text": "#f4d4c4",
-        "--st-chatu8-dropdown-list-bg": "#3a2d2d",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u7EAF\u51C0\u767D": {
-        "--st-chatu8-bg-primary": "#ffffff",
-        "--st-chatu8-bg-secondary": "#f8f9fa",
-        "--st-chatu8-bg-tertiary": "#e9ecef",
-        "--st-chatu8-text-primary": "#212529",
-        "--st-chatu8-text-secondary": "#495057",
-        "--st-chatu8-accent-primary": "#495057",
-        "--st-chatu8-accent-secondary": "#343a40",
-        "--st-chatu8-danger-primary": "#dc3545",
-        "--st-chatu8-danger-secondary": "#c82333",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#ced4da",
-        "--st-chatu8-dropdown-bg": "#f8f9fa",
-        "--st-chatu8-dropdown-text": "#212529",
-        "--st-chatu8-dropdown-list-bg": "#ffffff",
-        "--st-chatu8-text-highlight": "#ffffff"
-      },
-      "\u58A8\u7389\u9ED1": {
-        "--st-chatu8-bg-primary": "#121212",
-        "--st-chatu8-bg-secondary": "#1e1e1e",
-        "--st-chatu8-bg-tertiary": "#2d2d2d",
-        "--st-chatu8-text-primary": "#e0e0e0",
-        "--st-chatu8-text-secondary": "#a0a0a0",
-        "--st-chatu8-accent-primary": "#bb86fc",
-        "--st-chatu8-accent-secondary": "#9b66dc",
-        "--st-chatu8-danger-primary": "#cf6679",
-        "--st-chatu8-danger-secondary": "#b54d5f",
-        "--st-chatu8-danger-text": "#ffffff",
-        "--st-chatu8-border-color": "#3d3d3d",
-        "--st-chatu8-dropdown-bg": "#1e1e1e",
-        "--st-chatu8-dropdown-text": "#e0e0e0",
-        "--st-chatu8-dropdown-list-bg": "#2d2d2d",
-        "--st-chatu8-text-highlight": "#ffffff"
+      "light": {
+        "--st-chatu8-bg-primary": "#EAE1CF",
+        "--st-chatu8-bg-secondary": "#F7F1E4",
+        "--st-chatu8-bg-tertiary": "#EFDFC6",
+        "--st-chatu8-text-primary": "#211D18",
+        "--st-chatu8-text-secondary": "#5C5346",
+        "--st-chatu8-accent-primary": "#9C1B22",
+        "--st-chatu8-accent-secondary": "#B3252C",
+        "--st-chatu8-danger-primary": "#A6232B",
+        "--st-chatu8-danger-secondary": "#8A1C23",
+        "--st-chatu8-danger-text": "#FFF8EE",
+        "--st-chatu8-border-color": "#D3C7B0",
+        "--st-chatu8-dropdown-bg": "#FDF9EF",
+        "--st-chatu8-dropdown-text": "#211D18",
+        "--st-chatu8-dropdown-list-bg": "#FCF7EB",
+        "--st-chatu8-text-highlight": "#FFF8EE",
+        "--st-chatu8-input-bg": "#FDF9EF",
+        "--st-chatu8-input-text": "#211D18",
+        "--st-chatu8-input-border": "#8E8069"
       }
     };
   }
@@ -2446,7 +2217,7 @@ var init_config = __esm({
     };
     defaultThemes = themePresets;
     defaultSettings = {
-      theme_id: "\u9ED8\u8BA4-\u591C\u95F4",
+      theme_id: "dark",
       themes: defaultThemes,
       generate_btn_style: "\u9ED8\u8BA4",
       image_frame_style: "\u65E0\u6837\u5F0F",
@@ -16358,7 +16129,6 @@ __export(theme_exports, {
   applyGenerateButtonStyle: () => applyGenerateButtonStyle,
   applyImageFrameStyle: () => applyImageFrameStyle,
   applyTheme: () => applyTheme,
-  colorVarMap: () => colorVarMap,
   initThemeSettings: () => initThemeSettings,
   injectButtonStyleToDocument: () => injectButtonStyleToDocument,
   injectCollapseStyleToDocument: () => injectCollapseStyleToDocument,
@@ -16413,50 +16183,24 @@ function applyTheme(theme) {
     }
   }
 }
-function populateThemeColorPickers(themeId) {
-  const container = document.getElementById("theme-color-pickers");
-  if (!container) return;
-  container.innerHTML = "";
-  const theme = currentPreviewTheme;
-  if (!theme) return;
-  for (const key in colorVarMap) {
-    if (Object.hasOwnProperty.call(theme, key)) {
-      const labelText = colorVarMap[key];
-      const color = theme[key];
-      const field = document.createElement("div");
-      field.className = "st-chatu8-field";
-      const label = document.createElement("label");
-      label.textContent = labelText;
-      label.htmlFor = `theme-color-${key}`;
-      const colorPicker = document.createElement("input");
-      colorPicker.type = "color";
-      colorPicker.id = `theme-color-${key}`;
-      colorPicker.className = "st-chatu8-color-picker";
-      colorPicker.value = color;
-      colorPicker.dataset.var = key;
-      colorPicker.addEventListener("input", (event) => {
-        const newColor = event.target.value;
-        const cssVar = event.target.dataset.var;
-        currentPreviewTheme[cssVar] = newColor;
-        applyTheme(currentPreviewTheme);
-      });
-      field.appendChild(label);
-      field.appendChild(colorPicker);
-      container.appendChild(field);
-    }
-  }
+function syncThemeModeSwitch() {
+  const wrap = document.getElementById("theme_mode_switch");
+  if (!wrap) return;
+  const mode = settings.theme_id === "light" ? "light" : "dark";
+  wrap.querySelectorAll("[data-theme-mode]").forEach((btn) => {
+    const on = btn.dataset.themeMode === mode;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
 }
 function loadThemeSettings() {
-  const select = document.getElementById("theme_id");
-  if (!select) return;
-  const currentThemeId = settings.theme_id;
-  select.innerHTML = "";
-  for (const key in settings.themes) {
-    const option = new Option(key, key);
-    option.title = key;
-    select.add(option);
+  // Only two presets exist now (venoLab "Ember Castle" / "Washi Crimson"), so
+  // the preset list and the per-colour pickers are gone.
+  const mode = settings.theme_id === "light" ? "light" : "dark";
+  settings.theme_id = mode;
+  if (!settings.themes || !settings.themes[mode]) {
+    settings.themes = JSON.parse(JSON.stringify(defaultThemes));
   }
-  select.value = currentThemeId;
   const btnStyleSelect = document.getElementById("theme_generate_btn_style");
   if (btnStyleSelect) {
     btnStyleSelect.value = settings.generate_btn_style || "\u9ED8\u8BA4";
@@ -16469,19 +16213,21 @@ function loadThemeSettings() {
   if (collapseStyleSelect) {
     collapseStyleSelect.value = settings.collapse_style || "\u9ED8\u8BA4";
   }
-  currentPreviewTheme = JSON.parse(JSON.stringify(settings.themes[currentThemeId]));
-  populateThemeColorPickers(currentThemeId);
+  currentPreviewTheme = JSON.parse(JSON.stringify(settings.themes[mode]));
+  applyTheme(currentPreviewTheme);
+  syncThemeModeSwitch();
   applyGenerateButtonStyle(settings.generate_btn_style, isThemeDark(currentPreviewTheme));
   applyImageFrameStyle(settings.image_frame_style || "\u65E0\u6837\u5F0F", isThemeDark(currentPreviewTheme));
   applyCollapseStyle(settings.collapse_style || "\u9ED8\u8BA4", isThemeDark(currentPreviewTheme));
 }
-function theme_change() {
-  const select = document.getElementById("theme_id");
-  const newThemeId = select.value;
-  settings.theme_id = newThemeId;
-  currentPreviewTheme = JSON.parse(JSON.stringify(settings.themes[newThemeId]));
-  applyTheme(currentPreviewTheme);
-  populateThemeColorPickers(newThemeId);
+function theme_mode_change(modeId) {
+  const mode = modeId === "light" ? "light" : "dark";
+  if (settings.theme_id === mode) {
+    syncThemeModeSwitch();
+    return;
+  }
+  settings.theme_id = mode;
+  loadThemeSettings();
   saveSettingsDebounced6();
 }
 function btn_style_change() {
@@ -16505,125 +16251,31 @@ function collapse_style_change() {
   applyCollapseStyle(newStyle, isThemeDark(currentPreviewTheme));
   saveSettingsDebounced6();
 }
-function theme_save() {
-  const currentThemeId = settings.theme_id;
-  if (defaultThemes.hasOwnProperty(currentThemeId)) {
-    stylInput("Editing a default theme. Please enter a name to save as a new theme:").then((name) => {
-      if (name && name.trim() !== "") {
-        settings.themes[name] = JSON.parse(JSON.stringify(currentPreviewTheme));
-        settings.theme_id = name;
-        saveSettingsDebounced6();
-        loadThemeSettings();
-        applyTheme(currentPreviewTheme);
-      }
-    });
-  } else {
-    stylishConfirm(`Overwrite the current theme "${currentThemeId}"?`).then((confirmed) => {
-      if (confirmed) {
-        settings.themes[currentThemeId] = JSON.parse(JSON.stringify(currentPreviewTheme));
-        saveSettingsDebounced6();
-        alert(`Theme "${currentThemeId}" saved.`);
-      }
-    });
-  }
-}
-function theme_delete() {
-  const select = document.getElementById("theme_id");
-  const themeIdToDelete = select.value;
-  if (defaultThemes.hasOwnProperty(themeIdToDelete)) {
-    alert("Default themes cannot be deleted.");
-    return;
-  }
-  stylishConfirm(`Delete theme "${themeIdToDelete}"?`).then((confirmed) => {
-    if (confirmed) {
-      delete settings.themes[themeIdToDelete];
-      settings.theme_id = "\u9ED8\u8BA4-\u767D\u5929";
-      saveSettingsDebounced6();
-      applyTheme(settings.themes[settings.theme_id]);
-      loadThemeSettings();
-    }
-  });
-}
-function theme_import() {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = ".json";
-  input.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (readerEvent) => {
-      try {
-        const importedData = JSON.parse(readerEvent.target.result);
-        let newThemesCount = 0;
-        for (const key in importedData) {
-          if (importedData.hasOwnProperty(key)) {
-            if (!settings.themes.hasOwnProperty(key)) {
-              newThemesCount++;
-            }
-            settings.themes[key] = importedData[key];
-          }
-        }
-        saveSettingsDebounced6();
-        loadThemeSettings();
-        alert(`Successfully imported ${Object.keys(importedData).length} theme(s), including ${newThemesCount} new theme(s).`);
-      } catch (err) {
-        alert("Import failed. Please ensure the file is valid JSON.");
-        console.error("Error importing themes:", err);
-      }
-    };
-    reader.readAsText(file);
-  };
-  input.click();
-}
-function theme_export(all = false) {
-  const themeId = settings.theme_id;
-  if (!all && !settings.themes[themeId]) {
-    alert("No theme selected to export.");
-    return;
-  }
-  const dataToExport = all ? settings.themes : { [themeId]: settings.themes[themeId] };
-  const dataStr = JSON.stringify(dataToExport, null, 2);
-  const blob = new Blob([dataStr], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `st-chatu8-theme${all ? "s-all" : "-" + themeId}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
 function toggleTheme() {
-  const themeKeys = Object.keys(settings.themes);
-  const currentIndex = themeKeys.indexOf(settings.theme_id);
-  const nextIndex = (currentIndex + 1) % themeKeys.length;
-  const newThemeId = themeKeys[nextIndex];
-  settings.theme_id = newThemeId;
-  applyTheme(settings.themes[newThemeId]);
-  loadThemeSettings();
-  saveSettingsDebounced6();
+  theme_mode_change(settings.theme_id === "light" ? "dark" : "light");
+}
+function migrateThemeIdToLightDark(store) {
+  // Presets from older builds were named in Chinese. Reclassify by their own
+  // background luminance so an existing user keeps their light/dark preference.
+  if (!store || store.theme_id === "dark" || store.theme_id === "light") return;
+  const previous = store.themes && store.themes[store.theme_id];
+  store.theme_id = previous && !isThemeDark(previous) ? "light" : "dark";
 }
 function initThemeSettings(settingsModal) {
   settings = extension_settings8[extensionName];
-  for (const themeId in defaultThemes) {
-    if (!settings.themes.hasOwnProperty(themeId)) {
-      settings.themes[themeId] = JSON.parse(JSON.stringify(defaultThemes[themeId]));
-    }
-  }
+  migrateThemeIdToLightDark(settings);
+  settings.themes = JSON.parse(JSON.stringify(defaultThemes));
+  settings.theme_id = settings.theme_id === "light" ? "light" : "dark";
   loadThemeSettings();
   settingsModal.find("#ch-toggle-theme").on("click", toggleTheme);
-  settingsModal.find("#theme_id").on("change", theme_change);
+  settingsModal.on("click", "[data-theme-mode]", function() {
+    theme_mode_change($(this).attr("data-theme-mode"));
+  });
   settingsModal.find("#theme_generate_btn_style").on("change", btn_style_change);
   settingsModal.find("#theme_image_frame_style").on("change", frame_style_change);
   settingsModal.find("#theme_collapse_style").on("change", collapse_style_change);
-  settingsModal.find("#theme_save_style").on("click", theme_save);
-  settingsModal.find("#theme_delete_style").on("click", theme_delete);
-  settingsModal.find("#theme_export_current").on("click", () => theme_export(false));
-  settingsModal.find("#theme_export_all").on("click", () => theme_export(true));
-  settingsModal.find("#theme_import").on("click", theme_import);
 }
-var settings, currentPreviewTheme, colorVarMap;
+var settings, currentPreviewTheme;
 var init_theme = __esm({
   "utils/settings/theme.js"() {
     init_config();
@@ -16632,26 +16284,6 @@ var init_theme = __esm({
     init_framestyle();
     init_collapsestyle();
     currentPreviewTheme = {};
-    colorVarMap = {
-      "--st-chatu8-bg-primary": "Primary Background",
-      "--st-chatu8-bg-secondary": "Secondary Background",
-      "--st-chatu8-bg-tertiary": "Tertiary Background",
-      "--st-chatu8-text-primary": "Primary Text Color",
-      "--st-chatu8-text-secondary": "Secondary Text Color",
-      "--st-chatu8-accent-primary": "Primary Accent Color",
-      "--st-chatu8-accent-secondary": "Secondary Accent Color",
-      "--st-chatu8-danger-primary": "Danger / Delete Button Color",
-      "--st-chatu8-danger-secondary": "Danger / Delete Button Hover Color",
-      "--st-chatu8-danger-text": "Danger / Delete Button Text Color",
-      "--st-chatu8-border-color": "Border Color",
-      "--st-chatu8-dropdown-bg": "Dropdown Background",
-      "--st-chatu8-dropdown-text": "Dropdown Text Color",
-      "--st-chatu8-dropdown-list-bg": "Dropdown Option Background",
-      "--st-chatu8-text-highlight": "Highlight Text Color",
-      "--st-chatu8-input-bg": "Input Background",
-      "--st-chatu8-input-text": "Input Text Color",
-      "--st-chatu8-input-border": "Input Border Color"
-    };
   }
 });
 
@@ -68919,17 +68551,14 @@ Switch to the Theme settings page:
 
 ■ Theme Management Commands
 
-Toggle theme (quickly cycle to the next theme):
+Toggle between light and dark:
 <SystemQuery>{"type": "ui_action", "action": "toggle_theme"}</SystemQuery>
 
-Set the active theme:
-<SystemQuery>{"type": "write", "path": "theme_id", "value": "默认-夜间"}</SystemQuery>
+Set the theme mode (only "dark" or "light" is accepted):
+<SystemQuery>{"type": "write", "path": "theme_id", "value": "dark"}</SystemQuery>
 
-Query the current theme ID:
+Query the current theme mode:
 <SystemQuery>{"type": "read", "path": "theme_id"}</SystemQuery>
-
-Query all available themes:
-<SystemQuery>{"type": "read", "path": "themes"}</SystemQuery>
 
 ■ Style Settings Commands
 
@@ -68954,36 +68583,18 @@ Query the current Collapsible Box Style:
       knowledge: `
 [Theme Page Feature Guide]
 
-■ Theme Preset Section
-- theme_id (Theme Preset): Select the theme preset to apply
-- Built-in themes (stored keys):
-  * 默认-白天 (Default Light): Bright light theme suitable for daytime use
-  * 默认-夜间 (Default Dark): Dark theme suitable for nighttime use and easier on the eyes
-  * Custom themes: User-created personalized themes
-- Theme switching:
-  * Dropdown selection: Pick from the theme preset list
-  * Quick toggle: Click the theme toggle button at the top of the sidebar to cycle through themes
-  * Immediate apply: Takes effect immediately upon selection
+■ Theme Mode Section
+- theme_id: Only two values are supported — "dark" or "light"
+  * "dark"  = venoLab "Ember Castle" (warm near-black + ember orange accent)
+  * "light" = venoLab "Washi Crimson" (limestone ivory + crimson accent)
+- Switching:
+  * Light/Dark buttons on the Theme tab
+  * Quick toggle: the sun/moon button in the panel header
+  * Applies immediately and is saved
 
-■ Color Customization Section
-- Primary Background (--st-chatu8-bg-primary): Main background color of the settings panel
-- Secondary Background (--st-chatu8-bg-secondary): Background color for cards, inputs, and secondary areas
-- Tertiary Background (--st-chatu8-bg-tertiary): Deeper background layer color
-- Primary Text (--st-chatu8-text-primary): Color of main body text
-- Secondary Text (--st-chatu8-text-secondary): Color of secondary and hint text
-- Primary Accent (--st-chatu8-accent-primary): Color of buttons, links, and accented elements
-- Secondary Accent (--st-chatu8-accent-secondary): Hover/active state color for accented elements
-- Danger/Delete Button (--st-chatu8-danger-primary): Color for delete and dangerous action buttons
-- Danger/Delete Hover (--st-chatu8-danger-secondary): Hover color for danger buttons
-- Danger/Delete Text (--st-chatu8-danger-text): Text color inside danger buttons
-- Border Color (--st-chatu8-border-color): Color for borders and dividers
-- Dropdown Background (--st-chatu8-dropdown-bg): Background color of dropdown boxes
-- Dropdown Text (--st-chatu8-dropdown-text): Text color inside dropdown boxes
-- Dropdown List Background (--st-chatu8-dropdown-list-bg): Background color of dropdown option lists
-- Highlight Text (--st-chatu8-text-highlight): Color of highlighted text
-- Input Background (--st-chatu8-input-bg): Background color of text input boxes
-- Input Text (--st-chatu8-input-text): Text color inside input boxes
-- Input Border (--st-chatu8-input-border): Border color of input boxes
+■ Removed Features
+- The multi-preset theme list, the per-colour pickers, and save/export/import/delete
+  of custom themes no longer exist. Users can no longer change individual colours.
 
 ■ Generate Button Style Section
 - generate_btn_style (Generate Button Style): Sets the visual style of image generation buttons
@@ -72625,7 +72236,7 @@ var init_configDescriptions = __esm({
   "utils/configHelper/configDescriptions.js"() {
     ConfigDescriptions = {
       // 基础显示和UI配置
-      theme_id: "Currently active theme preset ID (e.g., '默认-夜间')",
+      theme_id: "Active theme mode: 'dark' (Ember Castle) or 'light' (Washi Crimson)",
       generate_btn_style: "Generate button style for image generation",
       image_frame_style: "Frame border style for images sent to chat",
       collapse_style: "Collapsible box style in chat/settings panels",
@@ -72893,9 +72504,6 @@ async function refreshAffectedUI(changedSettings) {
     }
     if (changedSettings.regex_profiles || changedSettings.current_regex_profile) {
       refreshRegexProfileSelector(settings3);
-    }
-    if (changedSettings.themes || changedSettings.theme_id) {
-      refreshThemeSelector(settings3);
     }
     if (changedSettings.worldBookList || changedSettings.worldBookList_id) {
       refreshWorldBookSelector(settings3);
@@ -73189,24 +72797,6 @@ function refreshRegexProfileSelector(settings3) {
     select.value = settings3.current_regex_profile;
   }
   console.log("[AI Config Helper] Regex profile selector refreshed");
-}
-function refreshThemeSelector(settings3) {
-  if (!settings3.themes) return;
-  const select = document.getElementById("theme_id");
-  if (!select) return;
-  const currentValue = select.value;
-  select.innerHTML = "";
-  for (const themeName in settings3.themes) {
-    const option = new Option(themeName, themeName);
-    option.title = themeName;
-    select.add(option);
-  }
-  if (settings3.themes[currentValue]) {
-    select.value = currentValue;
-  } else if (settings3.theme_id && settings3.themes[settings3.theme_id]) {
-    select.value = settings3.theme_id;
-  }
-  console.log("[AI Config Helper] Theme selector refreshed");
 }
 function refreshWorldBookSelector(settings3) {
   if (!settings3.worldBookList) return;
@@ -116320,7 +115910,7 @@ When enabled, uses the browser's **Picture-in-Picture** API to place the Chatu8 
   chatu8_fab_opacity: "Floating Button opacity `0-1` (in classic mode)",
   chatu8_fab_size: "Floating Button size (pixels), remembered separately for desktop and mobile",
   // ===== 主题（theme.html） =====
-  theme_id: "Currently active theme preset (plugin UI color scheme)",
+  theme_id: "Theme mode: 'dark' or 'light' (venoLab Ember Castle / Washi Crimson; no colour presets)",
   theme_generate_btn_style: 'Style of the "Generate" button in chat',
   theme_image_frame_style: "Image frame style (borders / shadows)",
   theme_collapse_style: "Collapsible box visual style",
@@ -117284,9 +116874,9 @@ async function initUI({ check_update: check_update2 }) {
     if (!settings2.themes) {
       settings2.themes = JSON.parse(JSON.stringify(defaultThemes));
     }
-    if (!settings2.theme_id || !settings2.themes[settings2.theme_id]) {
-      settings2.theme_id = "\u9ED8\u8BA4-\u767D\u5929";
-    }
+    migrateThemeIdToLightDark(settings2);
+    settings2.themes = JSON.parse(JSON.stringify(defaultThemes));
+    settings2.theme_id = settings2.theme_id === "light" ? "light" : "dark";
     applyTheme(settings2.themes[settings2.theme_id]);
     const mainKeys = ["scriptEnabled", "helpTipsEnabled", "disablePluginToast", "newlineFixEnabled", "mode", "client", "displayMode", "heavyFrontendMode", "insertOriginalText", "dbclike", "collapseImage", "zidongdianji", "zidongdianji2", "longPressToEdit", "clickToPreview", "startTag", "endTag", "cache", "sdUrl", "st_chatu8_sd_auth", "comfyuiUrl", "comfyui_max_concurrency", "comfyui_timeout", "novelaiApi", "novelaisite", "novelaiOtherSite", "enableCloudQueue", "cloudQueueUrl", "cloudQueueGreeting", "showQueueGreeting", "novelaimode", "novelai_v5_effort", "novelai_sampler", "Schedule", "novelai_v5_schedule", "nai3Scale", "cfg_rescale", "AI_use_coords", "sm", "dyn", "nai3Variety", "nai3Deceisp", "sd_cwidth", "sd_cheight", "sd_csteps", "sd_cseed", "sdCfgScale", "restoreFaces", "novelai_width", "novelai_height", "novelai_steps", "novelai_seed", "nai3VibeTransfer", "enableVibeGroupTransfer", "randomVibeGroup", "normalizeRefStrength", "InformationExtracted", "ReferenceStrength", "nai3CharRef", "nai5PreciseCharRef", "nai3StylePerception", "comfyui_width", "comfyui_height", "comfyui_steps", "comfyui_seed", "cfg_comfyui", "worker", "ipa", "c_fenwei", "c_xijie", "c_quanzhong", "c_idquanzhong", "AQT_sd", "UCP_sd", "AQT_novelai", "UCP_novelai", "AQT_comfyui", "UCP_comfyui", "addFurryDataset", "sd_cupscale_factor", "sd_chires_fix", "sd_chires_steps", "sd_cdenoising_strength", "sd_cclip_skip", "sd_cadetailer", "worldBookEnabled", "ai_temperature", "ai_top_p", "ai_presence_penalty", "ai_frequency_penalty", "ai_stream", "ai_private", "ai_token", "vocabulary_search_startswith", "vocabulary_search_limit", "vocabulary_search_sort", "enablePregen", "autoLLMImageGen", "randomYushe", "aiAutonomousResolution", "videoChannel", "imageAlignment", "imageSizeScale", "imageGenInterval", "translation_system_prompt", "ai_test_system", "ai_test_user", "ai_test_output", "jiuguanchucun", "vibeJiuguanchucun", "convertToJpegStorage", "weilin_lora_fix"];
     mainKeys.forEach((key) => {
