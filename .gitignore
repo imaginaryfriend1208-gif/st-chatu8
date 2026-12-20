@@ -1,0 +1,15 @@
+# Local runtime logs and scratch files
+debug.log
+*.log
+Roxie-Tracker-Dark.txt
+
+# Environment and secret files
+.env
+.env.*
+
+# Local IDE / agent tooling caches
+.claude/
+.zcode/
+.codegraph/
+.DS_Store
+Thumbs.db

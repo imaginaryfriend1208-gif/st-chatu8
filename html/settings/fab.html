@@ -27,18 +27,37 @@
         </div>
         <div class="st-chatu8-field" id="fab-traditional-settings">
             <div class="st-chatu8-field">
-                <label for="chatu8_fab_theme">Theme Preset</label>
-                <select id="chatu8_fab_theme" class="st-chatu8-select">
-                    <!-- Options populated dynamically by JavaScript -->
-                </select>
+                <label>Button Style</label>
+                <div id="chatu8_fab_style_switch" class="st-chatu8-mode-switch" role="group" aria-label="Floating button style">
+                    <button type="button" class="st-chatu8-mode-btn" data-fab-style="default" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                        <span>Default</span>
+                    </button>
+                    <button type="button" class="st-chatu8-mode-btn" data-fab-style="basic" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>
+                        <span>Basic</span>
+                    </button>
+                </div>
             </div>
-            <div class="st-chatu8-field">
-                <label for="chatu8_fab_bg_color">Background Color</label>
-                <input type="color" id="chatu8_fab_bg_color" class="st-chatu8-color-picker">
-            </div>
-            <div class="st-chatu8-field">
-                <label for="chatu8_fab_icon_color">Icon Color</label>
-                <input type="color" id="chatu8_fab_icon_color" class="st-chatu8-color-picker">
+            <p class="st-chatu8-hint" style="font-size: 12px; color: var(--st-chatu8-text-secondary); margin: 0 0 4px;">
+                Default follows your settings panel theme (Ember Castle / Washi Crimson accent). Switch to Basic to pick colours yourself.
+            </p>
+            <div id="fab-basic-settings" hidden>
+                <div class="st-chatu8-field">
+                    <label for="chatu8_fab_bg_color">Background Color</label>
+                    <input type="color" id="chatu8_fab_bg_color" class="st-chatu8-color-picker">
+                </div>
+                <div class="st-chatu8-field">
+                    <label for="chatu8_fab_icon_color">Icon Color</label>
+                    <input type="color" id="chatu8_fab_icon_color" class="st-chatu8-color-picker">
+                </div>
+                <div class="st-chatu8-field">
+                    <label for="chatu8_fab_opacity">Opacity</label>
+                    <div class="st-chatu8-range-container">
+                        <input type="range" id="chatu8_fab_opacity" class="st-chatu8-range-slider" min="0" max="1" step="0.1">
+                        <input type="number" id="chatu8_fab_opacity_value" class="st-chatu8-range-input" min="0" max="1" step="0.1">
+                    </div>
+                </div>
             </div>
             <div class="st-chatu8-field">
                 <label>Custom Icon</label>
@@ -57,13 +76,6 @@
                         </button>
                         <small>Image will be saved to SillyTavern</small>
                     </div>
-                </div>
-            </div>
-            <div class="st-chatu8-field">
-                <label for="chatu8_fab_opacity">Opacity</label>
-                <div class="st-chatu8-range-container">
-                    <input type="range" id="chatu8_fab_opacity" class="st-chatu8-range-slider" min="0" max="1" step="0.1">
-                    <input type="number" id="chatu8_fab_opacity_value" class="st-chatu8-range-input" min="0" max="1" step="0.1">
                 </div>
             </div>
         </div>

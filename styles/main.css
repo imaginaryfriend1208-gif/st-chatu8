@@ -34,6 +34,10 @@
 }
 
 /* Modal Backdrop and Content */
+#st-chatu8-settings [hidden] {
+    display: none !important;
+}
+
 #st-chatu8-settings .st-chatu8-modal-backdrop {
     position: fixed;
     z-index: 1050;

@@ -44,6 +44,18 @@
     transition: font-size 0.3s;
     z-index: 1;
     /* 确保图标在video上方（作为占位符时） */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+/* Inline SVG icon: scales with the button, inherits the icon colour */
+#st-chatu8-fab i svg {
+    width: 48%;
+    height: 48%;
+    display: block;
 }
 
 #st-chatu8-fab .st-chatu8-fab-custom-icon {

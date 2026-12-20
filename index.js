@@ -2771,60 +2771,9 @@ var init_config = __esm({
       translation_model: "mistral",
       translation_system_prompt: '\u4F60\u662F\u6807\u7B7E\u7FFB\u8BD1\u52A9\u624B\u3002\u5C06\u8F93\u5165\u7684\u82F1\u6587\u6807\u7B7E\u7FFB\u8BD1\u6210\u4E2D\u6587\u3002\n\n\u8F93\u51FA\u683C\u5F0F\uFF1AJSON\u5BF9\u8C61 {"\u82F1\u6587":"\u4E2D\u6587", ...}\n\n\u89C4\u5219\uFF1A\n1. \u4FDD\u6301\u8F93\u5165\u987A\u5E8F\n2. \u53EA\u8F93\u51FAJSON\uFF0C\u4E0D\u52A0\u4EFB\u4F55\u89E3\u91CA\n3. \u786E\u4FDDJSON\u683C\u5F0F\u6B63\u786E\n\n\u793A\u4F8B\uFF1A\n\u8F93\u5165\uFF1A1girl, long hair, blue eyes\n\u8F93\u51FA\uFF1A{"1girl":"\u4E00\u4E2A\u5973\u5B69","long hair":"\u957F\u53D1","blue eyes":"\u84DD\u8272\u773C\u775B"}',
       AI_use_coords: "true",
-      // 悬浮球主题预设
-      fabThemes: {
-        "\u81EA\u5B9A\u4E49": {
-          bgColor: "#ADD8E6",
-          iconColor: "#FFFFFF",
-          opacity: 1
-        },
-        "\u5929\u7A7A\u84DD": {
-          bgColor: "#87CEEB",
-          iconColor: "#FFFFFF",
-          opacity: 0.9
-        },
-        "\u8584\u8377\u7EFF": {
-          bgColor: "#98FB98",
-          iconColor: "#2F4F4F",
-          opacity: 0.85
-        },
-        "\u6A31\u82B1\u7C89": {
-          bgColor: "#FFB7C5",
-          iconColor: "#FFFFFF",
-          opacity: 0.9
-        },
-        "\u6697\u591C\u7D2B": {
-          bgColor: "#6A5ACD",
-          iconColor: "#FFFFFF",
-          opacity: 0.85
-        },
-        "\u7425\u73C0\u6A59": {
-          bgColor: "#FFBF00",
-          iconColor: "#4A3728",
-          opacity: 0.9
-        },
-        "\u6DF1\u9083\u9ED1": {
-          bgColor: "#2C3E50",
-          iconColor: "#ECF0F1",
-          opacity: 0.9
-        },
-        "\u73BB\u7483\u6001": {
-          bgColor: "#FFFFFF",
-          iconColor: "#333333",
-          opacity: 0.5
-        },
-        "\u8367\u5149\u7EFF": {
-          bgColor: "#39FF14",
-          iconColor: "#000000",
-          opacity: 0.8
-        },
-        "\u73AB\u7470\u91D1": {
-          bgColor: "#B76E79",
-          iconColor: "#FFFFFF",
-          opacity: 0.9
-        }
-      },
-      chatu8_fab_theme: "\u81EA\u5B9A\u4E49",
+      // Floating button style: "default" mirrors the panel theme accent,
+      // "basic" lets the user pick colours below.
+      chatu8_fab_style: "default",
       enable_chatu8_fab: true,
       enable_chatu8_fab_video: false,
       // 默认禁用视频模式
@@ -6740,7 +6689,6 @@ async function initJiuguanStorage() {
         if (currentData && Object.keys(currentData).length > 0) {
           console.log("[Stego] Existing data found, attempting to rebuild stego image...");
           try {
-            await deleteStegoImage();
             await createStegoImage();
             console.log("[Stego] Stego image rebuilt successfully");
           } catch (rebuildError) {
@@ -6817,15 +6765,32 @@ async function updateStegoImage(options = {}) {
     const currentData = extension_settings[extensionName].jiuguanStorage || {};
     console.log("[Stego] Updating stego image, entry count:", Object.keys(currentData).length);
     const imageBase64 = await stego.encode(currentData);
-    await deleteStegoImage();
-    await uploadStegoImage(imageBase64);
-    console.log("[Stego] Stego image updated successfully");
+    const expectedPath = `user/images/${STEGO_FOLDER}/${STEGO_FILENAME}.png`;
+    const uploadedPath = await uploadStegoImage(imageBase64, STEGO_FILENAME);
+    if (!uploadedPath) {
+      throw new Error("Upload failed: empty path returned");
+    }
+    const normalizedUploaded = String(uploadedPath).replace(/^\/+/, "");
+    if (normalizedUploaded !== expectedPath && !normalizedUploaded.endsWith(`/${STEGO_FILENAME}.png`)) {
+      // Server auto-renamed on collision; canonical file is backed up at normalizedUploaded.
+      await deleteStegoImage(expectedPath);
+      const canonicalPath = await uploadStegoImage(imageBase64, STEGO_FILENAME);
+      if (!canonicalPath) {
+        throw new Error("Canonical stego upload failed after staging backup");
+      }
+      await deleteStegoImage(normalizedUploaded);
+      console.log("[Stego] Stego image updated via staging path:", canonicalPath);
+      return canonicalPath;
+    }
+    console.log("[Stego] Stego image updated successfully:", uploadedPath);
+    return uploadedPath;
   } catch (error) {
     console.error("[Stego] Failed to update stego image:", error);
-    if (options?.throwOnError) throw error;
+    if (options?.throwOnError !== false) throw error;
+    return null;
   }
 }
-async function uploadStegoImage(imageBase64) {
+async function uploadStegoImage(imageBase64, filename = STEGO_FILENAME) {
   const base64Data = imageBase64.split(",")[1] || imageBase64;
   const response = await fetch("/api/images/upload", {
     method: "POST",
@@ -6834,23 +6799,27 @@ async function uploadStegoImage(imageBase64) {
       image: base64Data,
       format: "png",
       ch_name: STEGO_FOLDER,
-      filename: STEGO_FILENAME
+      filename
     })
   });
   if (!response.ok) {
-    throw new Error(`Upload failed: ${response.statusText}`);
+    throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
   }
   const result = await response.json();
+  if (!result || !result.path) {
+    throw new Error("Upload failed: server did not return an image path");
+  }
   console.log("[Stego] Image uploaded successfully:", result.path);
   return result.path;
 }
-async function deleteStegoImage() {
+async function deleteStegoImage(pathOverride = null) {
   try {
+    const targetPath = pathOverride || `user/images/${STEGO_FOLDER}/${STEGO_FILENAME}.png`;
     const response = await fetch("/api/images/delete", {
       method: "POST",
       headers: getRequestHeaders(window.token),
       body: JSON.stringify({
-        path: `user/images/${STEGO_FOLDER}/${STEGO_FILENAME}.png`
+        path: targetPath
       })
     });
     if (response.ok) {
@@ -8634,6 +8603,7 @@ var venoStyleRuntime = {
   capabilityUrl: "",
   capabilityAuth: "",
   supported: false,
+  stylesLoaded: false,
   styles: [],
   loadedScope: "",
   loadedFingerprint: ""
@@ -8655,6 +8625,7 @@ function clearVenoStyleRuntime(settingsObj, opts = {}) {
   venoStyleRuntime.capabilityUrl = "";
   venoStyleRuntime.capabilityAuth = "";
   venoStyleRuntime.supported = false;
+  venoStyleRuntime.stylesLoaded = false;
   venoStyleRuntime.styles = [];
   venoStyleRuntime.loadedScope = "";
   venoStyleRuntime.loadedFingerprint = "";
@@ -8694,6 +8665,12 @@ function renderVenoStyleControls(statusText = "") {
   }
   if (selectEl) {
     const selectedId = String(settingsObj.sd_veno_style_id || "");
+    const currentFingerprint = getVenoConnectionFingerprint(settingsObj.sdUrl, settingsObj.st_chatu8_sd_auth);
+    const hasLoadedStylesForCurrentConn = Boolean(
+      venoStyleRuntime.stylesLoaded &&
+      venoStyleRuntime.supported &&
+      venoStyleRuntime.loadedFingerprint === currentFingerprint
+    );
     selectEl.innerHTML = "";
     const noneOpt = document.createElement("option");
     noneOpt.value = "";
@@ -8712,10 +8689,20 @@ function renderVenoStyleControls(statusText = "") {
       opt.title = `${style.name} [${style.id}]`;
       selectEl.appendChild(opt);
     }
-    const stillValid = selectedId && venoStyleRuntime.styles.some((s) => String(s.id) === selectedId);
-    selectEl.value = stillValid ? selectedId : "";
-    if (selectedId && !stillValid) {
+    const stillValid = Boolean(selectedId && venoStyleRuntime.styles.some((s) => String(s.id) === selectedId));
+    if (stillValid) {
+      selectEl.value = selectedId;
+    } else if (selectedId && hasLoadedStylesForCurrentConn) {
+      selectEl.value = "";
       settingsObj.sd_veno_style_id = "";
+    } else if (selectedId) {
+      const preservedOpt = document.createElement("option");
+      preservedOpt.value = selectedId;
+      preservedOpt.textContent = selectedId;
+      selectEl.appendChild(preservedOpt);
+      selectEl.value = selectedId;
+    } else {
+      selectEl.value = "";
     }
   }
 }
@@ -8758,6 +8745,7 @@ async function refreshVenoStylesList(baseUrlInput, scopeOverride) {
     if (isStale()) return { stale: true, supported: false, styles: [] };
     if (!optsRes.ok) {
       venoStyleRuntime.supported = false;
+      venoStyleRuntime.stylesLoaded = false;
       venoStyleRuntime.styles = [];
       renderVenoStyleControls("");
       return { supported: false, styles: [] };
@@ -8766,6 +8754,7 @@ async function refreshVenoStylesList(baseUrlInput, scopeOverride) {
     if (isStale()) return { stale: true, supported: false, styles: [] };
     if (!optsData || optsData.veno_style_support !== true) {
       venoStyleRuntime.supported = false;
+      venoStyleRuntime.stylesLoaded = false;
       venoStyleRuntime.styles = [];
       settingsObj.sd_veno_style_id = "";
       renderVenoStyleControls("");
@@ -8781,6 +8770,7 @@ async function refreshVenoStylesList(baseUrlInput, scopeOverride) {
     if (!stylesRes.ok) {
       const errText = await stylesRes.text();
       venoStyleRuntime.supported = true;
+      venoStyleRuntime.stylesLoaded = false;
       venoStyleRuntime.capabilityUrl = cleanUrl;
       venoStyleRuntime.capabilityAuth = rawAuth;
       venoStyleRuntime.styles = [];
@@ -8791,6 +8781,7 @@ async function refreshVenoStylesList(baseUrlInput, scopeOverride) {
     if (isStale()) return { stale: true, supported: false, styles: [] };
     const list = Array.isArray(stylesJson?.styles) ? stylesJson.styles : [];
     venoStyleRuntime.supported = true;
+    venoStyleRuntime.stylesLoaded = true;
     venoStyleRuntime.capabilityUrl = cleanUrl;
     venoStyleRuntime.capabilityAuth = rawAuth;
     venoStyleRuntime.styles = list;
@@ -8804,6 +8795,7 @@ async function refreshVenoStylesList(baseUrlInput, scopeOverride) {
     }
     if (!isStale()) {
       venoStyleRuntime.supported = false;
+      venoStyleRuntime.stylesLoaded = false;
       venoStyleRuntime.styles = [];
       renderVenoStyleControls("");
     }
@@ -8819,6 +8811,27 @@ function isVenoStyleActiveForConnection(settingsObj, cleanUrl) {
     venoStyleRuntime.capabilityUrl === cleanUrl &&
     venoStyleRuntime.capabilityAuth === String(settingsObj?.st_chatu8_sd_auth || "").trim()
   );
+}
+function maybeAutoRefreshVenoStyles(settingsObj = extension_settings3[extensionName]) {
+  if (!settingsObj) return null;
+  if (settingsObj.mode !== "sd" || settingsObj.client === "jiuguan") return null;
+  const cleanUrl = String(settingsObj.sdUrl || "").trim().replace(/\/+$/, "");
+  if (!cleanUrl) return null;
+  const rawAuth = String(settingsObj.st_chatu8_sd_auth ?? "").trim();
+  const scope = settingsObj.sd_veno_style_scope === "community" ? "community" : "mine";
+  const fingerprint = getVenoConnectionFingerprint(cleanUrl, rawAuth);
+  if (
+    venoStyleRuntime.stylesLoaded &&
+    venoStyleRuntime.supported &&
+    venoStyleRuntime.loadedFingerprint === fingerprint &&
+    venoStyleRuntime.loadedScope === scope
+  ) {
+    return Promise.resolve({ supported: true, styles: venoStyleRuntime.styles });
+  }
+  return refreshVenoStylesList(cleanUrl, scope).catch((err) => {
+    console.warn("[VenoStyle] Auto-refresh failed:", err);
+    return { supported: false, styles: [], error: err ? err.message : String(err) };
+  });
 }
 async function getSDMode(sdurl) {
   try {
@@ -12495,9 +12508,10 @@ function applyFabSettings() {
       }
     } else {
       fab.removeClass("st-chatu8-fab-video-mode");
-      fab.css("background-color", settings3.chatu8_fab_bg_color || "#ADD8E6");
-      fab.find("i").css("color", settings3.chatu8_fab_icon_color || "#FFFFFF");
-      fab.css("opacity", settings3.chatu8_fab_opacity ?? 1);
+      const fabColors = getFabEffectiveColors(settings3);
+      fab.css("background-color", fabColors.bgColor);
+      fab.find("i").css("color", fabColors.iconColor);
+      fab.css("opacity", fabColors.opacity);
       if (globalVideoPlayer) {
         globalVideoPlayer.destroy();
         globalVideoPlayer = null;
@@ -12529,6 +12543,35 @@ function applyFabSettings() {
     }
   }
 }
+function syncFabStyleSwitch(store) {
+  const style = store.chatu8_fab_style === "basic" ? "basic" : "default";
+  document.querySelectorAll("#chatu8_fab_style_switch [data-fab-style]").forEach((btn) => {
+    const on = btn.getAttribute("data-fab-style") === style;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const basicBlock = document.getElementById("fab-basic-settings");
+  if (basicBlock) {
+    if (style === "basic") basicBlock.removeAttribute("hidden");
+    else basicBlock.setAttribute("hidden", "hidden");
+  }
+}
+function getFabEffectiveColors(store) {
+  if (store.chatu8_fab_style === "basic") {
+    return {
+      bgColor: store.chatu8_fab_bg_color || "#ADD8E6",
+      iconColor: store.chatu8_fab_icon_color || "#FFFFFF",
+      opacity: store.chatu8_fab_opacity ?? 1
+    };
+  }
+  const themes = store.themes || defaultThemes;
+  const theme = themes[store.theme_id] || themes.dark || defaultThemes.dark || {};
+  return {
+    bgColor: theme["--st-chatu8-accent-primary"] || "#E0612F",
+    iconColor: theme["--st-chatu8-text-highlight"] || "#1A0F09",
+    opacity: 1
+  };
+}
 function updateFabSize(size) {
   console.log("[updateFabSize] Called with size:", size);
   const settings3 = extension_settings4[extensionName];
@@ -12556,7 +12599,7 @@ function updateFabSize(size) {
     fab.find("i").hide();
   } else {
     console.log("[updateFabSize] Icon mode, updating icon display");
-    fab.find("i").css("color", settings3.chatu8_fab_icon_color || "#FFFFFF");
+    fab.find("i").css("color", getFabEffectiveColors(settings3).iconColor);
     applyFabIconImage(fab, settings3, size);
   }
   requestAnimationFrame(() => {
@@ -16170,6 +16213,12 @@ function applyTheme(theme) {
     for (const [key, value] of Object.entries(fullTheme)) {
       topRoot.style.setProperty(key, value);
     }
+  }
+  try {
+    const fabStore = extension_settings4[extensionName];
+    if (fabStore) applyFabSettings();
+  } catch (e) {
+    console.warn("[st-chatu8] FAB restyle skipped:", e);
   }
   const themeIcon = document.querySelector("#ch-toggle-theme i");
   if (themeIcon) {
@@ -63069,77 +63118,251 @@ var init_assistantAvatar = __esm({
 });
 
 // utils/assistant/assistantUtils.js
-function getMarkedInstance() {
-  return window.stChatu8Marked || window.marked;
+function decodeHtmlEntitiesBasic(str) {
+  return String(str || "")
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => {
+      const cp = parseInt(hex, 16);
+      return Number.isFinite(cp) ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&#([0-9]+);?/g, (_, dec) => {
+      const cp = parseInt(dec, 10);
+      return Number.isFinite(cp) ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0*39;|&apos;/gi, "'");
 }
-async function loadMarkedIsolated(scriptSrc) {
-  const response = await fetch(scriptSrc, { cache: "no-cache" });
-  if (!response.ok) {
-    throw new Error(`[AI Assistant] Failed to fetch marked.js: ${response.status} ${response.statusText}`);
+function sanitizeSafeUrl(rawUrl, options = {}) {
+  if (typeof rawUrl !== "string") return "";
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return "";
+  const decoded = decodeHtmlEntitiesBasic(trimmed);
+  // Strip ASCII control characters and whitespace when checking protocol scheme.
+  const schemeCheck = decoded.replace(/[\u0000-\u0020\u007F]+/g, "");
+  if (!schemeCheck) return "";
+  if (/^\/\//.test(schemeCheck)) return "";
+  const allowMailto = options.allowMailto !== false;
+  const schemeMatch = schemeCheck.match(/^([a-z][a-z0-9+.-]*):/i);
+  if (schemeMatch) {
+    const scheme = schemeMatch[1].toLowerCase();
+    const allowed = allowMailto ? (scheme === "http" || scheme === "https" || scheme === "mailto") : (scheme === "http" || scheme === "https");
+    if (!allowed) return "";
   }
-  const source = await response.text();
-  const isolatedGlobal = {};
-  isolatedGlobal.window = isolatedGlobal;
-  isolatedGlobal.global = isolatedGlobal;
-  isolatedGlobal.self = isolatedGlobal;
-  isolatedGlobal.globalThis = isolatedGlobal;
-  const isolatedLoader = new Function(
-    "window",
-    "global",
-    "self",
-    "globalThis",
-    "define",
-    "module",
-    "exports",
-    `${source}
-return this.marked || window.marked || globalThis.marked || self.marked || global.marked;`
-  );
-  const markedInstance = isolatedLoader.call(
-    isolatedGlobal,
-    isolatedGlobal,
-    isolatedGlobal,
-    isolatedGlobal,
-    isolatedGlobal,
-    void 0,
-    void 0,
-    void 0
-  );
-  if (!markedInstance) {
-    throw new Error("[AI Assistant] Isolated marked.js evaluation completed but no library was returned");
+  // Reject raw angle brackets or quotes that could break attribute context.
+  if (/[\u0000-\u001F\u007F<>]/.test(decoded)) return "";
+  return decoded;
+}
+function sanitizeMarkdownHtml(rawHtml) {
+  if (!rawHtml) return "";
+  let html = String(rawHtml);
+  // Strip HTML comments and dangerous block elements including their inner contents (to fixed point).
+  const dropWithContent = ["script", "style", "iframe", "object", "embed", "svg", "math", "form", "textarea", "noscript", "template"];
+  for (let pass = 0; pass < 5; pass++) {
+    const prev = html;
+    html = html.replace(/<!--[\s\S]*?-->/g, "");
+    for (const tag of dropWithContent) {
+      const blockRe = new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}\\s*>`, "gi");
+      html = html.replace(blockRe, "");
+      const singleRe = new RegExp(`<\\/?${tag}\\b[^>]*>`, "gi");
+      html = html.replace(singleRe, "");
+    }
+    if (html === prev) break;
   }
-  return markedInstance;
+  const ALLOWED_TAGS = /* @__PURE__ */ new Set([
+    "p", "br", "strong", "b", "em", "i", "del", "s", "code", "pre", "blockquote",
+    "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "a", "img",
+    "table", "thead", "tbody", "tr", "th", "td", "span"
+  ]);
+  const VOID_TAGS = /* @__PURE__ */ new Set(["br", "hr", "img"]);
+  return html.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)([^>]*)>/g, (_, slash, rawName, rawAttrs) => {
+    const tag = rawName.toLowerCase();
+    if (!ALLOWED_TAGS.has(tag)) return "";
+    if (slash) {
+      return VOID_TAGS.has(tag) ? "" : `</${tag}>`;
+    }
+    const attrs = {};
+    const attrRe = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let m;
+    while ((m = attrRe.exec(rawAttrs)) !== null) {
+      const name = m[1].toLowerCase();
+      if (name.startsWith("on") || name === "style" || name === "srcdoc" || name === "formaction") continue;
+      const val = m[2] ?? m[3] ?? m[4] ?? "";
+      attrs[name] = val;
+    }
+    const outAttrs = [];
+    if (tag === "a") {
+      const safeHref = sanitizeSafeUrl(attrs.href || "", { allowMailto: true });
+      if (safeHref) outAttrs.push(`href="${escapeHTML(safeHref)}"`);
+      if (attrs.title) outAttrs.push(`title="${escapeHTML(decodeHtmlEntitiesBasic(attrs.title))}"`);
+      outAttrs.push('target="_blank"', 'rel="noopener noreferrer"');
+    } else if (tag === "img") {
+      const safeSrc = sanitizeSafeUrl(attrs.src || "", { allowMailto: false });
+      if (!safeSrc) return "";
+      outAttrs.push(`src="${escapeHTML(safeSrc)}"`);
+      if (attrs.alt !== void 0) outAttrs.push(`alt="${escapeHTML(decodeHtmlEntitiesBasic(attrs.alt))}"`);
+      if (attrs.title) outAttrs.push(`title="${escapeHTML(decodeHtmlEntitiesBasic(attrs.title))}"`);
+    } else if ((tag === "code" || tag === "pre") && attrs.class) {
+      const safeClasses = String(attrs.class).split(/\s+/).filter((c) => /^[a-zA-Z0-9_-]{1,40}$/.test(c));
+      if (safeClasses.length > 0) outAttrs.push(`class="${safeClasses.join(" ")}"`);
+    }
+    const attrStr = outAttrs.length > 0 ? ` ${outAttrs.join(" ")}` : "";
+    return `<${tag}${attrStr}>`;
+  });
+}
+function formatInlineMarkdown(rawText) {
+  const tokens = [];
+  const stash = (html) => {
+    const idx = tokens.length;
+    tokens.push(html);
+    return `\x00MDTOK${idx}\x00`;
+  };
+  let s = String(rawText || "");
+  // Inline code spans first so contents remain literal and escaped.
+  s = s.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code>${escapeHTML(code)}</code>`));
+  // Markdown images: ![alt](url)
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+(?:\s+"[^"]*")?)\)/g, (_, alt, rawTarget) => {
+    const target = rawTarget.replace(/\s+"[^"]*"$/, "");
+    const safeSrc = sanitizeSafeUrl(target, { allowMailto: false });
+    if (!safeSrc) return escapeHTML(alt);
+    return stash(`<img src="${escapeHTML(safeSrc)}" alt="${escapeHTML(alt)}">`);
+  });
+  // Markdown links: [label](url)
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+(?:\s+"[^"]*")?)\)/g, (_, label, rawTarget) => {
+    const target = rawTarget.replace(/\s+"[^"]*"$/, "");
+    const safeHref = sanitizeSafeUrl(target, { allowMailto: true });
+    const safeLabel = escapeHTML(label);
+    if (!safeHref) return safeLabel;
+    return stash(`<a href="${escapeHTML(safeHref)}" target="_blank" rel="noopener noreferrer">${safeLabel}</a>`);
+  });
+  // Escape all remaining raw HTML before applying inline emphasis tags.
+  s = escapeHTML(s);
+  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/__(.+?)__/g, "<strong>$1</strong>");
+  s = s.replace(/~~(.+?)~~/g, "<del>$1</del>");
+  s = s.replace(/(^|[^\w*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+  s = s.replace(/\x00MDTOK(\d+)\x00/g, (_, i) => tokens[Number(i)] || "");
+  return s;
+}
+function parseLocalMarkdown(text) {
+  if (!text) return "";
+  const normalized = String(text).replace(/\r\n?/g, "\n");
+  const codeBlocks = [];
+  const withPlaceholders = normalized.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    const safeLang = lang && /^[a-zA-Z0-9_-]{1,32}$/.test(lang) ? ` class="language-${lang}"` : "";
+    codeBlocks.push(`<pre><code${safeLang}>${escapeHTML(code.replace(/\n$/, ""))}</code></pre>`);
+    return `\n\x00MDCODE${idx}\x00\n`;
+  });
+  const lines = withPlaceholders.split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+    const codeMatch = trimmed.match(/^\x00MDCODE(\d+)\x00$/);
+    if (codeMatch) {
+      out.push(codeBlocks[Number(codeMatch[1])] || "");
+      i++;
+      continue;
+    }
+    if (/^(?:---+|\*\*\*+|___+)$/.test(trimmed)) {
+      out.push("<hr>");
+      i++;
+      continue;
+    }
+    const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      out.push(`<h${level}>${formatInlineMarkdown(headingMatch[2].trim())}</h${level}>`);
+      i++;
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const quoteLines = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) {
+        quoteLines.push(formatInlineMarkdown(lines[i].replace(/^>\s?/, "")));
+        i++;
+      }
+      out.push(`<blockquote><p>${quoteLines.join("<br>")}</p></blockquote>`);
+      continue;
+    }
+    if (/^\s*[-*+]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        items.push(`<li>${formatInlineMarkdown(lines[i].replace(/^\s*[-*+]\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ul>${items.join("")}</ul>`);
+      continue;
+    }
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${formatInlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ol>${items.join("")}</ol>`);
+      continue;
+    }
+    if (
+      line.includes("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])
+    ) {
+      const splitRow = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => formatInlineMarkdown(c.trim()));
+      const headers = splitRow(line);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+        bodyRows.push(splitRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>`;
+      const tbody = bodyRows.length > 0 ? `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>` : "";
+      out.push(`<table>${thead}${tbody}</table>`);
+      continue;
+    }
+    const paraLines = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^\x00MDCODE\d+\x00$/.test(lines[i].trim()) &&
+      !/^(#{1,6})\s+/.test(lines[i]) &&
+      !/^>\s?/.test(lines[i]) &&
+      !/^\s*[-*+]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !/^(?:---+|\*\*\*+|___+)$/.test(lines[i].trim())
+    ) {
+      paraLines.push(formatInlineMarkdown(lines[i]));
+      i++;
+    }
+    out.push(`<p>${paraLines.join("<br>")}</p>`);
+  }
+  return out.join("\n");
+}
+var localSafeMarked = {
+  parse(text) {
+    return sanitizeMarkdownHtml(parseLocalMarkdown(text));
+  },
+  setOptions() {
+  }
+};
+function getMarkedInstance() {
+  return (typeof window !== "undefined" && window.stChatu8Marked) || localSafeMarked;
 }
 function loadMarked() {
-  if (markedLoaded && getMarkedInstance()) return Promise.resolve();
-  if (markedLoadPromise) return markedLoadPromise;
-  const existingMarked = getMarkedInstance();
-  if (existingMarked) {
-    existingMarked.setOptions?.({
-      breaks: true,
-      gfm: true
-    });
-    setMarkedLoaded(true);
-    return Promise.resolve();
+  if (typeof window !== "undefined" && !window.stChatu8Marked) {
+    window.stChatu8Marked = localSafeMarked;
   }
-  const promise = loadMarkedIsolated("https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js").then((markedInstance) => {
-    window.stChatu8Marked = markedInstance;
-    if (!window.marked) {
-      window.marked = markedInstance;
-    }
-    markedInstance.setOptions?.({
-      breaks: true,
-      gfm: true
-    });
-    setMarkedLoaded(true);
-  }).catch((error) => {
-    setMarkedLoaded(false);
-    setMarkedLoadPromise(null);
-    console.warn("[AI Assistant] Failed to load marked.js; falling back to plain text display");
-    console.warn("[AI Assistant] marked.js isolated load error", error);
-    throw error;
-  });
-  setMarkedLoadPromise(promise);
-  return promise;
+  setMarkedLoaded(true);
+  setMarkedLoadPromise(null);
+  return Promise.resolve();
 }
 function escapeHTML(str) {
   if (!str) return "";
@@ -63147,24 +63370,17 @@ function escapeHTML(str) {
 }
 function renderMarkdown(text) {
   if (!text) return "";
-  const markedInstance = getMarkedInstance();
-  if (markedLoaded && markedInstance) {
-    try {
-      const html = markedInstance.parse(text);
-      const tempDiv = document.createElement("div");
-      tempDiv.innerHTML = html;
-      const links = tempDiv.querySelectorAll("a");
-      links.forEach((link) => {
-        link.setAttribute("target", "_blank");
-        link.setAttribute("rel", "noopener noreferrer");
-      });
-      return tempDiv.innerHTML;
-    } catch (error) {
-      console.warn("[AI Assistant] Markdown parsing failed; falling back to plain text display", error);
-      return escapeHTML(text).replace(/\n/g, "<br>");
+  try {
+    const rawHtml = parseLocalMarkdown(text);
+    const sanitized = sanitizeMarkdownHtml(rawHtml);
+    if (typeof window !== "undefined" && window.DOMPurify && typeof window.DOMPurify.sanitize === "function") {
+      return sanitizeMarkdownHtml(window.DOMPurify.sanitize(sanitized));
     }
+    return sanitized;
+  } catch (error) {
+    console.warn("[AI Assistant] Markdown parsing failed; falling back to plain text display", error);
+    return escapeHTML(text).replace(/\n/g, "<br>");
   }
-  return escapeHTML(text).replace(/\n/g, "<br>");
 }
 function renderThinkingPanel(contentOrBlock, optType = null) {
   let content = "";
@@ -63554,6 +63770,10 @@ function resolveAudioUrl(url, base) {
   log("⚠️ Audio URL is relative, but no Chat server URL is configured");
   return url;
 }
+function getTtsTotpSecret() {
+  const configured = typeof extension_settings !== "undefined" ? extension_settings?.[extensionName]?.tts_totp_secret : "";
+  return String(configured || TTS_CONFIG?.TOTP_SECRET || "").trim();
+}
 async function getChatServerFromLB() {
   const lbUrl = getLbServerUrl();
   if (!lbUrl) return null;
@@ -63562,9 +63782,13 @@ async function getChatServerFromLB() {
     return lbCache.url;
   }
   try {
-    const totp = await generateTOTP(TTS_CONFIG.TOTP_SECRET);
+    const headers = {};
+    const totpSecret = getTtsTotpSecret();
+    if (totpSecret) {
+      headers["X-TOTP-Code"] = await generateTOTP(totpSecret);
+    }
     const res = await fetch(`${lbUrl}/api/pick-server`, {
-      headers: { "X-TOTP-Code": totp },
+      headers,
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
     const data = await res.json();
@@ -63666,7 +63890,11 @@ async function requestParrotTTS(text, segIdx, requestParams) {
   fd.append("enableAudio", "true");
   fd.append("enableThinking", "false");
   if (useInline) fd.append("inlineAudio", "true");
-  const totp = await generateTOTP(TTS_CONFIG.TOTP_SECRET);
+  const headers = {};
+  const totpSecret = getTtsTotpSecret();
+  if (totpSecret) {
+    headers["X-TOTP-Code"] = await generateTOTP(totpSecret);
+  }
   log(`\u{1F99C} TTS #${segIdx + 1} requesting... "${text.slice(0, 20)}${text.length > 20 ? "..." : ""}" \u2192 ${chatBase}`);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -63675,7 +63903,7 @@ async function requestParrotTTS(text, segIdx, requestParams) {
     resp = await fetch(`${chatBase}/api/chat`, {
       method: "POST",
       body: fd,
-      headers: { "X-TOTP-Code": totp },
+      headers,
       signal: controller.signal
     });
   } catch (e) {
@@ -64285,7 +64513,7 @@ var init_tts = __esm({
       // TTS 段落失败最大重试次数
       retryDelay: 1e3,
       // 重试间隔（毫秒）
-      TOTP_SECRET: "EFPCO3YIHIXUYTCD"
+      TOTP_SECRET: ""
     };
     TIMEOUT_MS = 18e4;
     AVAILABLE_VOICES = [
@@ -64346,8 +64574,7 @@ var init_tts = __esm({
     currentEngine = "qwen";
     EDGE_TTS_CONFIG = {
       proxyServers: [
-        { name: "Cloudflare Dedicated", url: "https://edge.damoshen123.workers.dev/tts" },
-        { name: "Singapore Backup", url: "http://5.45.99.149:8075/tts" }
+        { name: "Cloudflare Dedicated", url: "https://edge.damoshen123.workers.dev/tts" }
       ],
       voice: "zh-CN-XiaoxiaoNeural",
       style: "general",
@@ -69126,7 +69353,7 @@ Query Floating Button enabled status:
 ■ Appearance Commands
 
 Set the Floating Button theme preset:
-<SystemQuery>{"type": "write", "path": "chatu8_fab_theme", "value": "自定义"}</SystemQuery>
+<SystemQuery>{"type": "write", "path": "chatu8_fab_style", "value": "default"}</SystemQuery>
 
 Set the Floating Button background color:
 <SystemQuery>{"type": "write", "path": "chatu8_fab_bg_color", "value": "#007bff"}</SystemQuery>
@@ -69144,10 +69371,10 @@ Mobile: <SystemQuery>{"type": "write", "path": "chatu8_fab_size.mobile", "value"
 ■ Query Commands
 
 Query the current Floating Button theme:
-<SystemQuery>{"type": "read", "path": "chatu8_fab_theme"}</SystemQuery>
+<SystemQuery>{"type": "read", "path": "chatu8_fab_style"}</SystemQuery>
 
 Query all available Floating Button themes:
-<SystemQuery>{"type": "read", "path": "fabThemes"}</SystemQuery>
+<SystemQuery>{"type": "read", "path": "chatu8_fab_style"}</SystemQuery>
 
 Query the Floating Button position config:
 <SystemQuery>{"type": "read", "path": "chatu8_fab_position"}</SystemQuery>
@@ -69185,7 +69412,9 @@ enable_chatu8_desktop_pet (Pop-out Window (PiP)):
 - When enabled, the FAB element moves directly into the Picture-in-Picture window and naturally shares state (thinking, headpat, and other animations sync automatically)
 - Automatically restores the character back into the browser when the Picture-in-Picture window is closed
 
-chatu8_fab_theme (Theme Preset):
+chatu8_fab_style (Button Style):
+  - "default": the button mirrors the settings panel theme (Ember Castle / Washi Crimson accent colour, opaque)
+  - "basic": the colour and opacity settings below are used verbatim
 - Select a preset Floating Button appearance theme
 - Built-in themes:
   * "自定义" (Custom): User-defined color configuration
@@ -69447,15 +69676,14 @@ chatu8_fab_position (Position Configuration):
   * Check for CSS style conflicts
   * Check the browser console for errors
 
-■ Floating Button Theme Issues
-- Cannot select Theme Preset:
-  * Check whether the fabThemes config exists
-  * Refresh the page to reload the theme list
+■ Floating Button Style Issues
+- Cannot switch Button Style:
+  * Check whether the chatu8_fab_style config exists ("default" or "basic")
+  * Refresh the page to reload the settings panel
   * Check the console for loading errors
-- Colors do not change after selecting a theme:
-  * Refresh the page to reload
-  * Check whether the theme config is complete
-  * Try setting colors manually
+- Button colour does not follow the panel theme:
+  * "default" mirrors the settings panel accent; switch theme mode on the Theme tab
+  * In "basic" mode the manual Background/Icon/Opacity values are used verbatim
 - Custom theme lost:
   * Private/Incognito mode does not save data
   * Clearing browser data deletes the configuration
@@ -72387,7 +72615,7 @@ var init_configDescriptions = __esm({
       workers: "Collection of ComfyUI workflow presets containing all user-defined workflow configs",
       yushe: "Collection of prompt presets containing positive/negative prompt templates",
       themes: "Collection of UI theme presets",
-      fabThemes: "Collection of Floating Button theme presets",
+      chatu8_fab_style: "Floating Button style: 'default' (theme accent) or 'basic' (manual colours)",
       cacheStorageMigrated: "Marks whether cache data has been migrated to configDatabase (comfyuiCache and sdCache are no longer stored in settings.json)",
       prompt_replace: "Collection of prompt replacement rule presets",
       promptTriggersEnabled: "Master toggle for Prompt Triggers (boolean string 'true'/'false')",
@@ -72408,7 +72636,7 @@ var init_configDescriptions = __esm({
       vibePresets: "Collection of Vibe Transfer presets, each containing model, Information Extracted, strength, reference image, etc.",
       vibePresetId: "Currently selected Vibe Transfer preset ID",
       // 悬浮球详细配置
-      chatu8_fab_theme: "Currently active Floating Button theme name",
+      chatu8_fab_style: "Floating Button style: 'default' (theme accent) or 'basic' (manual colours)",
       chatu8_fab_bg_color: "Floating Button background color (CSS color value)",
       chatu8_fab_icon_color: "Floating Button icon color (CSS color value)",
       chatu8_fab_icon_image_id: "Custom Floating Button icon image ID, saved in SillyTavern storage",
@@ -72561,9 +72789,6 @@ async function refreshAffectedUI(changedSettings) {
     }
     if (changedSettings.banana?.conversationPresets || changedSettings.banana?.conversationPresetId) {
       refreshBananaConversationPresetSelector(settings3);
-    }
-    if (changedSettings.fabThemes || changedSettings.chatu8_fab_theme) {
-      refreshFabThemeSelector(settings3);
     }
     refreshInputFields(changedSettings, settings3);
     console.log("[AI Config Helper] UI smart-refreshed");
@@ -73246,23 +73471,6 @@ function refreshBananaConversationPresetSelector(settings3) {
   }
   console.log("[AI Config Helper] Banana conversation preset selector refreshed");
 }
-function refreshFabThemeSelector(settings3) {
-  if (!settings3.fabThemes) return;
-  const select = document.getElementById("chatu8_fab_theme");
-  if (select) {
-    const currentValue = select.value;
-    select.innerHTML = "";
-    for (const name in settings3.fabThemes) {
-      select.add(new Option(name, name));
-    }
-    if (settings3.fabThemes[currentValue]) {
-      select.value = currentValue;
-    } else if (settings3.chatu8_fab_theme && settings3.fabThemes[settings3.chatu8_fab_theme]) {
-      select.value = settings3.chatu8_fab_theme;
-    }
-  }
-  console.log("[AI Config Helper] Floating Button theme selector refreshed");
-}
 function refreshInputFields(changedSettings, settings3) {
   const fieldToElementMap = {
     // 主要设置页面
@@ -73618,8 +73826,136 @@ var init_configValidation = __esm({
 });
 
 // utils/configHelper/configBrowseAPI.js
-
-
+var FORBIDDEN_CONFIG_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
+var EXACT_SENSITIVE_CONFIG_KEYS = /* @__PURE__ */ new Set([
+  "st_chatu8_sd_auth",
+  "novelaiapi",
+  "api_key",
+  "apikey",
+  "runninghub_apikey",
+  "ai_token",
+  "vertex_credentials",
+  "private_key",
+  "private_key_id",
+  "client_email",
+  "auth",
+  "authorization",
+  "secret",
+  "client_secret",
+  "totp_secret",
+  "tts_totp_secret",
+  "token",
+  "access_token",
+  "refresh_token",
+  "bearer_token",
+  "password",
+  "passwd",
+  "credentials",
+  "service_account",
+  "service_account_json"
+]);
+function isForbiddenConfigKey(key) {
+  return FORBIDDEN_CONFIG_KEYS.has(String(key));
+}
+function isSensitiveConfigKey(key) {
+  const raw = String(key || "").trim();
+  if (!raw) return false;
+  const lower = raw.toLowerCase();
+  if (EXACT_SENSITIVE_CONFIG_KEYS.has(lower)) return true;
+  if (/(?:^|[_-])(?:api_?key|secret|password|passwd|private_key|credentials?|auth_?token|access_?token|refresh_?token|bearer_?token|ai_?token|totp_?secret|sd_auth|auth)$/i.test(lower)) {
+    return true;
+  }
+  if (/(?:ApiKey|Secret|Password|PrivateKey|Credentials?|AuthToken|AccessToken|RefreshToken|BearerToken|TotpSecret|SdAuth)$/.test(raw)) {
+    return true;
+  }
+  return false;
+}
+function isSensitiveConfigPath(dotPath) {
+  if (!dotPath) return false;
+  return String(dotPath).split(".").some((seg) => isSensitiveConfigKey(seg));
+}
+function isPemPrivateKeyString(value) {
+  return typeof value === "string" && /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(value);
+}
+function stripForbiddenKeysDeep(value, seen = /* @__PURE__ */ new WeakSet()) {
+  if (value === null || value === void 0 || typeof value !== "object") {
+    return value;
+  }
+  if (seen.has(value)) return null;
+  seen.add(value);
+  if (Array.isArray(value)) {
+    return value.map((item) => stripForbiddenKeysDeep(item, seen));
+  }
+  const out = {};
+  for (const key of Object.keys(value)) {
+    if (isForbiddenConfigKey(key)) continue;
+    out[key] = stripForbiddenKeysDeep(value[key], seen);
+  }
+  return out;
+}
+function redactSensitiveConfig(value, options = {}, keyName = "", seen = /* @__PURE__ */ new WeakSet()) {
+  const mode = options?.mode === "strip" ? "strip" : "redact";
+  const forceAll = Boolean(options?.forceAll) || Boolean(keyName && isSensitiveConfigKey(keyName));
+  if (value === null || value === void 0) {
+    return value;
+  }
+  if (typeof value !== "object") {
+    if (forceAll || isPemPrivateKeyString(value)) {
+      if (value === "") return "";
+      return mode === "strip" ? "" : "[REDACTED]";
+    }
+    return value;
+  }
+  if (seen.has(value)) return mode === "strip" ? null : "[Circular]";
+  seen.add(value);
+  if (Array.isArray(value)) {
+    if (forceAll && mode === "strip") return [];
+    return value.map((item) => redactSensitiveConfig(item, { mode, forceAll }, "", seen));
+  }
+  const out = {};
+  for (const k of Object.keys(value)) {
+    if (isForbiddenConfigKey(k)) continue;
+    const child = value[k];
+    const childSensitive = forceAll || isSensitiveConfigKey(k);
+    if (childSensitive && mode === "strip") {
+      if (child === null || child === void 0) {
+        out[k] = child;
+      } else if (Array.isArray(child)) {
+        out[k] = [];
+      } else if (typeof child === "object") {
+        out[k] = redactSensitiveConfig(child, { mode: "strip", forceAll: true }, k, seen);
+      } else {
+        out[k] = "";
+      }
+    } else {
+      out[k] = redactSensitiveConfig(child, { mode, forceAll: childSensitive }, k, seen);
+    }
+  }
+  return out;
+}
+function hasSensitiveCredentials(value, keyName = "", seen = /* @__PURE__ */ new WeakSet()) {
+  if (value === null || value === void 0) return false;
+  if (typeof value !== "object") {
+    if (isPemPrivateKeyString(value)) return true;
+    if (keyName && isSensitiveConfigKey(keyName)) {
+      const str = String(value).trim();
+      return Boolean(str && str !== "000000");
+    }
+    return false;
+  }
+  if (seen.has(value)) return false;
+  seen.add(value);
+  if (Array.isArray(value)) {
+    return value.some((item) => hasSensitiveCredentials(item, keyName, seen));
+  }
+  for (const k of Object.keys(value)) {
+    if (isForbiddenConfigKey(k)) continue;
+    if (hasSensitiveCredentials(value[k], isSensitiveConfigKey(k) ? k : keyName, seen)) {
+      return true;
+    }
+  }
+  return false;
+}
 function resolveConfigPath(dotPath) {
   const rawSettings = extension_settings105[extensionName];
   if (!rawSettings) return { target: null, error: "[Error] Extension settings are not initialized yet." };
@@ -73641,10 +73977,13 @@ function resolveConfigPath(dotPath) {
   let current = rawSettings;
   for (let i = 0; i < parts.length; i++) {
     const key = parts[i];
+    if (isForbiddenConfigKey(key)) {
+      return { target: null, error: `[Error] Access to forbidden property "${key}" is blocked.` };
+    }
     if (current === null || current === void 0 || typeof current !== "object") {
       return { target: null, error: `[Error] Path "${parts.slice(0, i).join(".")}" is not an object; cannot access "${key}".` };
     }
-    if (!(key in current)) {
+    if (!Object.prototype.hasOwnProperty.call(current, key)) {
       return { target: null, error: `[Error] Key "${parts.slice(0, i).join(".") || "root"}" does not exist under path "${key}".` };
     }
     current = current[key];
@@ -73664,7 +74003,7 @@ function browseConfigPath(dotPath) {
   if (error) return error;
   if (target === null || target === void 0 || typeof target !== "object") {
     const valType = target === null ? "null" : typeof target;
-    const isSensitiveLeaf = /(?:^|\.)(st_chatu8_sd_auth|novelaiApi|api_key|apiKey|runninghub_apiKey|ai_token)$/i.test(originalPath || "");
+    const isSensitiveLeaf = isSensitiveConfigPath(originalPath || "") || isPemPrivateKeyString(target);
     const strVal = isSensitiveLeaf ? (target ? "[REDACTED]" : "") : String(target);
     if (strVal.length > 2e3) {
       return `Path "${originalPath}" is a leaf value of type ${valType} (${strVal.length} chars), truncated due to length. First 2000 chars preview:
@@ -73674,7 +74013,7 @@ ${strVal.substring(0, 2e3)}
     return `Path "${originalPath}" is a leaf value of type ${valType}: ${strVal}`;
   }
   const displayPath = originalPath || "(root)";
-  const keys = Array.isArray(target) ? target.map((_, i) => String(i)) : Object.keys(target);
+  const keys = Array.isArray(target) ? target.map((_, i) => String(i)) : Object.keys(target).filter((k) => !isForbiddenConfigKey(k));
   if (keys.length === 0) {
     return `Path "${displayPath}" is an empty ${Array.isArray(target) ? "array" : "object"}\u3002`;
   }
@@ -73689,7 +74028,7 @@ ${strVal.substring(0, 2e3)}
     const desc = ConfigDescriptions[key] || ConfigDescriptions[fullKey] || "";
     let preview = "";
     if (childType === "string" || childType === "number" || childType === "boolean") {
-      const isSensitiveKey = /^(st_chatu8_sd_auth|novelaiApi|api_key|apiKey|runninghub_apiKey|ai_token)$/i.test(key);
+      const isSensitiveKey = isSensitiveConfigKey(key) || isSensitiveConfigPath(fullKey) || isPemPrivateKeyString(child);
       const val = isSensitiveKey ? (child ? "[REDACTED]" : "") : String(child);
       preview = val.length > 80 ? ` = "${val.substring(0, 80)}..."` : ` = "${val}"`;
     }
@@ -73707,30 +74046,37 @@ function readConfigPath(dotPath) {
   if (target === null || target === void 0) {
     return `Value at path "${originalPath}": ${String(target)}`;
   }
-  if (/(?:^|\.)(st_chatu8_sd_auth|novelaiApi|api_key|apiKey|runninghub_apiKey|ai_token)$/i.test(originalPath)) {
-    return `Value at path "${originalPath}": ${target ? "[REDACTED]" : ""}`;
+  const pathIsSensitive = isSensitiveConfigPath(originalPath);
+  if (typeof target !== "object") {
+    if (pathIsSensitive || isPemPrivateKeyString(target)) {
+      return `Value at path "${originalPath}": ${target ? "[REDACTED]" : ""}`;
+    }
+    return `Value of path "${originalPath}": ${String(target)}`;
   }
-  if (typeof target === "object") {
-    try {
-      const jsonStr = JSON.stringify(target, null, 2);
-      if (jsonStr.length > 3e4) {
-        return `Content at path "${originalPath}" is too large (${jsonStr.length} chars); recommend using browse step by step. Preview of first 15000 chars:
+  try {
+    const redactedTarget = redactSensitiveConfig(target, { mode: "redact", forceAll: pathIsSensitive });
+    const jsonStr = JSON.stringify(redactedTarget, null, 2);
+    if (jsonStr.length > 3e4) {
+      return `Content at path "${originalPath}" is too large (${jsonStr.length} chars); recommend using browse step by step. Preview of first 15000 chars:
 ${jsonStr.substring(0, 15e3)}
 ... [Truncated]`;
-      }
-      return `Full content at path "${originalPath}":
-${jsonStr}`;
-    } catch (e) {
-      return `[Error] Failed to serialize: ${e.message}`;
     }
+    return `Full content at path "${originalPath}":
+${jsonStr}`;
+  } catch (e) {
+    return `[Error] Failed to serialize: ${e.message}`;
   }
-  return `Value of path "${originalPath}": ${String(target)}`;
 }
 function writeConfigPath(dotPath, newValue) {
   if (!dotPath) return "[Error] The write operation requires a non-empty path.";
   const rawSettings = extension_settings105[extensionName];
   if (!rawSettings) return "[Error] Extension settings are not initialized yet.";
-  const parts = dotPath.split(".");
+  const parts = String(dotPath).split(".");
+  for (const part of parts) {
+    if (isForbiddenConfigKey(part)) {
+      return `[Error] Writing to forbidden property "${part}" is blocked.`;
+    }
+  }
   const lastKey = parts.pop();
   const parentPath = parts.join(".");
   const { target: parent, error } = resolveConfigPath(parentPath);
@@ -73738,7 +74084,7 @@ function writeConfigPath(dotPath, newValue) {
   if (parent === null || parent === void 0 || typeof parent !== "object") {
     return `[Error] Parent path "${parentPath || "root"}" is not an object; cannot write key "${lastKey}".`;
   }
-  const isNewKey = !(lastKey in parent);
+  const isNewKey = !Object.prototype.hasOwnProperty.call(parent, lastKey);
   if (isNewKey && !parentPath) {
     return `❌ Write failed: Top-level config key "${lastKey}" does not exist.
 Do not guess property names! Use browse first to view existing config keys:
@@ -73755,7 +74101,6 @@ Do not guess property names! Use browse first to view existing config keys:
       "vibePresets",
       "regex_profiles",
       "themes",
-      "fabThemes",
       "worldBookList",
       "bananaCharacterPresets",
       "novelai_profiles",
@@ -73778,11 +74123,12 @@ Please verify the property name! Do not guess property names; inspect with brows
 <SystemQuery>{"type": "browse", "path": "${parentPath}"}</SystemQuery>`;
     }
   }
+  const sanitizedValue = stripForbiddenKeysDeep(newValue);
   const oldValue = isNewKey ? void 0 : parent[lastKey];
-  parent[lastKey] = newValue;
+  parent[lastKey] = sanitizedValue;
   saveSettingsDebounced69();
   document.dispatchEvent(new CustomEvent("st-chatu8-config-updated", {
-    detail: { changed: { [dotPath]: newValue } }
+    detail: { changed: { [dotPath]: sanitizedValue } }
   }));
   if (typeof window.loadSilterTavernChatu8Settings === "function") {
     try {
@@ -82367,7 +82713,6 @@ async function generateSDImage({ prompt: link, width: Xwidth, height: Xheight, c
     }
     if (extension_settingss.client === "jiuguan") {
       payload.url = url;
-      console.log("payst_chatu8_sd_authload", extension_settingss.st_chatu8_sd_auth);
       payload.auth = extension_settingss.st_chatu8_sd_auth ? extension_settingss.st_chatu8_sd_auth : "";
       const result = await fetch("/api/sd/generate", {
         method: "POST",
@@ -94576,67 +94921,84 @@ function displayChangelog(rawText, currentVersion) {
   const entries = parseChangelog(rawText);
   container.innerHTML = renderChangelog(entries, currentVersion);
 }
+var REMOTE_MANIFEST_BASE_URL = "https://raw.githubusercontent.com/imaginaryfriend1208-gif/st-chatu8/main/manifest.json";
+var _chatu8UpdateCheckInFlight = null;
 async function checkForUpdates() {
-  try {
-    const localManifestResponse = await fetch(`${extensionFolderPath}/manifest.json?t=${(/* @__PURE__ */ new Date()).getTime()}`, { cache: "no-cache" });
-    if (localManifestResponse.ok) {
-      const localManifest = await localManifestResponse.json();
-      const localVersion = localManifest.version;
-      window.chatu8LocalVersion = localVersion;
-    } else {
-      console.error("Failed to fetch local manifest for version check.");
+  if (_chatu8UpdateCheckInFlight) return _chatu8UpdateCheckInFlight;
+  _chatu8UpdateCheckInFlight = (async () => {
+    try {
+      const localManifestResponse = await fetch(`${extensionFolderPath}/manifest.json?t=${(/* @__PURE__ */ new Date()).getTime()}`, { cache: "no-cache" });
+      if (localManifestResponse.ok) {
+        const localManifest = await localManifestResponse.json();
+        const localVersion = localManifest.version;
+        window.chatu8LocalVersion = localVersion;
+      } else {
+        console.error("Failed to fetch local manifest for version check.");
+      }
+    } catch (error) {
+      console.error("Error fetching local manifest:", error);
     }
-  } catch (error) {
-    console.error("Error fetching local manifest:", error);
-  }
-  const updateStatusElement = document.getElementById("ch-update-status");
-  console.log("Checking for updates...");
-  try {
-    const remoteManifestUrl = `https://raw.githubusercontent.com/damoshen123/st-chatu8/master/manifest.json?t=${(/* @__PURE__ */ new Date()).getTime()}`;
-    const response = await fetch(remoteManifestUrl, { cache: "no-cache" });
-    if (!response.ok) {
-      console.error("Failed to fetch remote manifest for update check.");
+    const updateStatusElement = document.getElementById("ch-update-status");
+    const updateNotesElement = document.getElementById("ch-update-notes");
+    console.log("Checking for updates...");
+    try {
+      const remoteManifestUrl = `${REMOTE_MANIFEST_BASE_URL}?t=${(/* @__PURE__ */ new Date()).getTime()}`;
+      const response = await fetch(remoteManifestUrl, { cache: "no-cache" });
+      if (!response.ok) {
+        console.error("Failed to fetch remote manifest for update check.");
+        displayChangelog(null);
+        if (updateStatusElement) {
+          updateStatusElement.textContent = "❌ Unable to connect to update server";
+          updateStatusElement.className = "st-chatu8-update-status error";
+        }
+        window.chatu8UpdateAvailable = false;
+        return;
+      }
+      const remoteManifest = await response.json();
+      const remoteVersion = remoteManifest.version;
+      window.chatu8RemoteVersion = remoteVersion;
+      if (remoteManifest.updata) {
+        displayChangelog(remoteManifest.updata, window.chatu8LocalVersion);
+        if (updateNotesElement) {
+          updateNotesElement.dispatchEvent(new CustomEvent("chatu8-changelog-update", {
+            detail: { rawText: remoteManifest.updata, currentVersion: window.chatu8LocalVersion }
+          }));
+        }
+      }
+      if (window.chatu8LocalVersion) {
+        if (remoteVersion.localeCompare(window.chatu8LocalVersion, void 0, { numeric: true, sensitivity: "base" }) > 0) {
+          console.log(`New version available: ${remoteVersion} (current: ${window.chatu8LocalVersion})`);
+          window.chatu8UpdateAvailable = true;
+          if (updateStatusElement) {
+            updateStatusElement.textContent = `🎉 New version available: v${remoteVersion}（Current: v${window.chatu8LocalVersion}\uFF09`;
+            updateStatusElement.className = "st-chatu8-update-status available";
+          }
+        } else {
+          console.log("Extension is up to date.");
+          window.chatu8UpdateAvailable = false;
+          if (updateStatusElement) {
+            updateStatusElement.textContent = `✅ Up to date: v${window.chatu8LocalVersion}`;
+            updateStatusElement.className = "st-chatu8-update-status uptodate";
+          }
+        }
+      } else {
+        window.chatu8UpdateAvailable = false;
+      }
+      updateVersionInfo();
+    } catch (error) {
+      console.error("Error checking for updates:", error);
       displayChangelog(null);
       if (updateStatusElement) {
-        updateStatusElement.textContent = "❌ Unable to connect to update server";
+        updateStatusElement.textContent = "❌ Failed to check for updates, please try again later";
         updateStatusElement.className = "st-chatu8-update-status error";
       }
       window.chatu8UpdateAvailable = false;
-      return;
     }
-    const remoteManifest = await response.json();
-    const remoteVersion = remoteManifest.version;
-    window.chatu8RemoteVersion = remoteVersion;
-    if (remoteManifest.updata) {
-      displayChangelog(remoteManifest.updata, window.chatu8LocalVersion);
-    }
-    if (window.chatu8LocalVersion) {
-      if (remoteVersion.localeCompare(window.chatu8LocalVersion, void 0, { numeric: true, sensitivity: "base" }) > 0) {
-        console.log(`New version available: ${remoteVersion} (current: ${window.chatu8LocalVersion})`);
-        window.chatu8UpdateAvailable = true;
-        if (updateStatusElement) {
-          updateStatusElement.textContent = `🎉 New version available: v${remoteVersion}（Current: v${window.chatu8LocalVersion}\uFF09`;
-          updateStatusElement.className = "st-chatu8-update-status available";
-        }
-      } else {
-        console.log("Extension is up to date.");
-        window.chatu8UpdateAvailable = false;
-        if (updateStatusElement) {
-          updateStatusElement.textContent = `✅ Up to date: v${window.chatu8LocalVersion}`;
-          updateStatusElement.className = "st-chatu8-update-status uptodate";
-        }
-      }
-    } else {
-      window.chatu8UpdateAvailable = false;
-    }
-  } catch (error) {
-    console.error("Error checking for updates:", error);
-    displayChangelog(null);
-    if (updateStatusElement) {
-      updateStatusElement.textContent = "❌ Failed to check for updates, please try again later";
-      updateStatusElement.className = "st-chatu8-update-status error";
-    }
-    window.chatu8UpdateAvailable = false;
+  })();
+  try {
+    return await _chatu8UpdateCheckInFlight;
+  } finally {
+    _chatu8UpdateCheckInFlight = null;
   }
 }
 function updateVersionInfo() {
@@ -95981,7 +96343,7 @@ async function testSd() {
       await refreshVenoStylesList(baseUrl);
       alert("Connection successful");
     } catch (error) {
-      clearVenoStyleRuntime(settings3, { clearSelection: true, statusText: "" });
+      clearVenoStyleRuntime(settings3, { clearSelection: false, statusText: "" });
       alert("SD connection test failed. Please check the API URL and network connection.\nError: " + error.message);
       addLog(`"SD connection test failed for URL: ${baseUrl} Error details:"${JSON.stringify(error)}`);
     }
@@ -96090,18 +96452,132 @@ function onRestoreDefaultSettingsClick() {
     }
   });
 }
-function onExportSettingsClick() {
-  const settingsString = JSON.stringify(extension_settings77[extensionName], null, 4);
+var EXTRA_ALLOWED_SETTINGS_KEYS = [
+  "charRefGroupId",
+  "charRefGroups",
+  "charRefPresetId",
+  "charRefPresets",
+  "characterPresetId",
+  "characterPresets",
+  "configImageStorage",
+  "edgePingCache",
+  "imageGenDemandEnabled",
+  "injectionTemplates",
+  "inpaint_feather_radius",
+  "llm_retry_count",
+  "log",
+  "logState",
+  "preciseCharRefGroupId",
+  "tts_totp_secret",
+  "worldBookConfig"
+];
+function prepareExportSettings(rawSettings, includeSecrets = false) {
+  if (!rawSettings || typeof rawSettings !== "object") return {};
+  return includeSecrets ? stripForbiddenKeysDeep(rawSettings) : redactSensitiveConfig(rawSettings, { mode: "strip" });
+}
+function sanitizeImportedSettings(rawImported, currentSettings = {}, defaults = defaultSettings) {
+  if (rawImported === null || typeof rawImported !== "object" || Array.isArray(rawImported)) {
+    throw new Error("Invalid settings file: root JSON value must be a plain object.");
+  }
+  const proto = Object.getPrototypeOf(rawImported);
+  if (
+    Object.prototype.toString.call(rawImported) !== "[object Object]" ||
+    (proto !== null && Object.getPrototypeOf(proto) !== null)
+  ) {
+    throw new Error("Invalid settings file: expected a plain object.");
+  }
+  const allowedKeys = /* @__PURE__ */ new Set([
+    ...Object.keys(defaults || {}),
+    ...Object.keys(currentSettings || {}),
+    ...EXTRA_ALLOWED_SETTINGS_KEYS
+  ]);
+  const sanitized = {};
+  const skippedKeys = [];
+  let acceptedCount = 0;
+  for (const key of Object.keys(rawImported)) {
+    if (isForbiddenConfigKey(key)) {
+      skippedKeys.push(key);
+      continue;
+    }
+    if (!allowedKeys.has(key)) {
+      skippedKeys.push(key);
+      continue;
+    }
+    sanitized[key] = stripForbiddenKeysDeep(rawImported[key]);
+    acceptedCount += 1;
+  }
+  if (acceptedCount === 0) {
+    throw new Error("Invalid settings file: no recognized extension settings keys found.");
+  }
+  return { sanitized, skippedKeys };
+}
+function showSettingsExportChoiceModal() {
+  return new Promise((resolve) => {
+    const parent = document.getElementById("st-chatu8-settings") || document.body;
+    const backdrop = document.createElement("div");
+    backdrop.className = "st-chatu8-confirm-backdrop";
+    const box = document.createElement("div");
+    box.className = "st-chatu8-confirm-box";
+    const msg = document.createElement("p");
+    msg.className = "st-chatu8-confirm-message";
+    msg.textContent = "Sensitive credentials (API keys, SD auth, or Vertex private keys) were detected in your settings. Choose Sanitized Export (recommended when sharing) or Full Export (only for migrating across your own devices):";
+    box.appendChild(msg);
+    const btnContainer = document.createElement("div");
+    btnContainer.className = "st-chatu8-confirm-buttons";
+    btnContainer.style.flexWrap = "wrap";
+    box.appendChild(btnContainer);
+    let closed = false;
+    const close = (choice) => {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("keydown", onKeyDown);
+      if (backdrop.parentNode === parent) parent.removeChild(backdrop);
+      resolve(choice);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close("cancel");
+      }
+    };
+    const addButton = (label, choice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "st-chatu8-btn";
+      btn.textContent = label;
+      btn.addEventListener("click", () => close(choice));
+      btnContainer.appendChild(btn);
+      return btn;
+    };
+    addButton("Cancel", "cancel");
+    const stripBtn = addButton("Sanitized Export (Strip Secrets)", "strip");
+    addButton("Full Export (Keep Secrets)", "keep");
+    document.addEventListener("keydown", onKeyDown);
+    backdrop.appendChild(box);
+    parent.appendChild(backdrop);
+    stripBtn.focus();
+  });
+}
+async function onExportSettingsClick() {
+  const currentSettings = extension_settings77[extensionName];
+  let includeSecrets = false;
+  if (hasSensitiveCredentials(currentSettings)) {
+    const choice = await showSettingsExportChoiceModal();
+    if (choice === "cancel") return;
+    includeSecrets = choice === "keep";
+  }
+  const exportPayload = prepareExportSettings(currentSettings, includeSecrets);
+  const settingsString = JSON.stringify(exportPayload, null, 4);
   const blob = new Blob([settingsString], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${extensionName}_settings.json`;
+  a.download = includeSecrets ? `${extensionName}_settings_full.json` : `${extensionName}_settings.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  alert("Settings exported.");
+  alert(includeSecrets ? "Full settings exported (includes credentials — keep this file private)." : "Sanitized settings exported (API keys and credentials removed).");
 }
 function onImportSettingsClick() {
   const input = document.createElement("input");
@@ -96114,7 +96590,13 @@ function onImportSettingsClick() {
       reader.onload = async (e) => {
         try {
           const importedSettings = JSON.parse(e.target.result);
-          Object.assign(extension_settings77[extensionName], importedSettings);
+          const targetSettings = extension_settings77[extensionName];
+          const { sanitized } = sanitizeImportedSettings(importedSettings, targetSettings, defaultSettings);
+          for (const key of Object.keys(sanitized)) {
+            if (!isForbiddenConfigKey(key)) {
+              targetSettings[key] = sanitized[key];
+            }
+          }
           saveSettingsDebounced48();
           try {
             await initJiuguanStorage();
@@ -115903,7 +116385,7 @@ When enabled, uses the browser's **Picture-in-Picture** API to place the Chatu8 
 
 > ⚠️ Triggered by a user gesture; enabling it for the first time will request permission.`
   },
-  chatu8_fab_theme: "Floating Button preset theme (one-click color/opacity combination)",
+  chatu8_fab_style: "Floating Button style: 'default' mirrors the panel theme accent; 'basic' uses the manual colours",
   chatu8_fab_bg_color: "Floating Button background color (classic mode; ignored in video mode)",
   chatu8_fab_icon_color: "Floating Button icon color (classic mode; ignored in video mode)",
   chatu8_fab_icon_image_id: "Floating Button custom image icon (uploaded and saved to SillyTavern; ignored in video mode)",
@@ -117231,22 +117713,15 @@ async function initUI({ check_update: check_update2 }) {
       settings2.chatu8_fab_position.mobile = { top: "80vh", left: "10px" };
     }
     $("#enable_chatu8_fab").prop("checked", String(settings2.enable_chatu8_fab) === "true");
-    if (!settings2.fabThemes) {
-      settings2.fabThemes = JSON.parse(JSON.stringify(defaultSettings.fabThemes));
+    if (settings2.chatu8_fab_style !== "basic") {
+      // Old builds stored the chosen look in chatu8_fab_theme; anyone who had
+      // moved off the custom ("\u81EA\u5B9A\u4E49") preset keeps their colours
+      // through the new Basic mode instead of losing them to the theme accent.
+      settings2.chatu8_fab_style = settings2.chatu8_fab_theme && settings2.chatu8_fab_theme !== "\u81EA\u5B9A\u4E49" ? "basic" : "default";
     }
-    if (!settings2.chatu8_fab_theme) {
-      settings2.chatu8_fab_theme = "\u81EA\u5B9A\u4E49";
-    }
-    const fabThemeSelect = $("#chatu8_fab_theme");
-    if (fabThemeSelect.length) {
-      fabThemeSelect.empty();
-      for (const themeName in settings2.fabThemes) {
-        const option = new Option(themeName, themeName);
-        option.title = themeName;
-        fabThemeSelect.append(option);
-      }
-      fabThemeSelect.val(settings2.chatu8_fab_theme);
-    }
+    delete settings2.chatu8_fab_theme;
+    delete settings2.fabThemes;
+    syncFabStyleSwitch(settings2);
     $("#chatu8_fab_bg_color").val(settings2.chatu8_fab_bg_color || "#ADD8E6");
     $("#chatu8_fab_icon_color").val(settings2.chatu8_fab_icon_color || "#FFFFFF");
     if (typeof settings2.chatu8_fab_icon_image_id !== "string") {
@@ -117281,6 +117756,7 @@ async function initUI({ check_update: check_update2 }) {
     updateNovelaiModelUIState(settings2.novelaimode);
   }
   loadSettingsIntoUI();
+  maybeAutoRefreshVenoStyles(settings2);
   updateGenerationModeHandlers();
   initFab();
   const settingsModal = $("#ch-settings-modal");
@@ -117377,6 +117853,8 @@ async function initUI({ check_update: check_update2 }) {
         updateLogView();
         updateErrorStats();
         updateImageGenStats();
+      } else if (tabId === "sd") {
+        maybeAutoRefreshVenoStyles(settings2);
       } else if (tabId === "novelai") {
         updateNovelaiModelUIState();
         updateNovelaiOtherSiteVisibility();
@@ -117404,6 +117882,8 @@ async function initUI({ check_update: check_update2 }) {
       updateLogView();
       updateErrorStats();
       updateImageGenStats();
+    } else if (lastTabId === "sd") {
+      maybeAutoRefreshVenoStyles(settings2);
     } else if (lastTabId === "knowledgeBase") {
       refreshKnowledgeBaseSettings(initialTabContent);
     }
@@ -117963,43 +118443,24 @@ async function initUI({ check_update: check_update2 }) {
       }
     }
   }
-  $("#chatu8_fab_theme").on("change", (event) => {
-    const themeName = $(event.target).val();
-    settings2.chatu8_fab_theme = themeName;
-    if (themeName !== "\u81EA\u5B9A\u4E49" && settings2.fabThemes && settings2.fabThemes[themeName]) {
-      const theme = settings2.fabThemes[themeName];
-      settings2.chatu8_fab_bg_color = theme.bgColor;
-      settings2.chatu8_fab_icon_color = theme.iconColor;
-      settings2.chatu8_fab_opacity = theme.opacity;
-      $("#chatu8_fab_bg_color").val(theme.bgColor);
-      $("#chatu8_fab_icon_color").val(theme.iconColor);
-      $("#chatu8_fab_opacity").val(theme.opacity);
-      $("#chatu8_fab_opacity_value").val(theme.opacity);
+  $("#ch-tab-fab").on("click", "[data-fab-style]", function() {
+    const style = $(this).attr("data-fab-style") === "basic" ? "basic" : "default";
+    if (settings2.chatu8_fab_style === style) {
+      syncFabStyleSwitch(settings2);
+      return;
     }
+    settings2.chatu8_fab_style = style;
+    syncFabStyleSwitch(settings2);
     saveSettingsDebounced73();
     applyFabSettings();
   });
   $("#chatu8_fab_bg_color").on("change", (event) => {
     settings2.chatu8_fab_bg_color = $(event.target).val();
-    if (settings2.chatu8_fab_theme !== "\u81EA\u5B9A\u4E49") {
-      settings2.chatu8_fab_theme = "\u81EA\u5B9A\u4E49";
-      if (settings2.fabThemes && settings2.fabThemes["\u81EA\u5B9A\u4E49"]) {
-        settings2.fabThemes["\u81EA\u5B9A\u4E49"].bgColor = settings2.chatu8_fab_bg_color;
-      }
-      $("#chatu8_fab_theme").val("\u81EA\u5B9A\u4E49");
-    }
     saveSettingsDebounced73();
     applyFabSettings();
   });
   $("#chatu8_fab_icon_color").on("change", (event) => {
     settings2.chatu8_fab_icon_color = $(event.target).val();
-    if (settings2.chatu8_fab_theme !== "\u81EA\u5B9A\u4E49") {
-      settings2.chatu8_fab_theme = "\u81EA\u5B9A\u4E49";
-      if (settings2.fabThemes && settings2.fabThemes["\u81EA\u5B9A\u4E49"]) {
-        settings2.fabThemes["\u81EA\u5B9A\u4E49"].iconColor = settings2.chatu8_fab_icon_color;
-      }
-      $("#chatu8_fab_theme").val("\u81EA\u5B9A\u4E49");
-    }
     saveSettingsDebounced73();
     applyFabSettings();
   });
@@ -118013,13 +118474,6 @@ async function initUI({ check_update: check_update2 }) {
     $("#chatu8_fab_opacity").val(value);
     $("#chatu8_fab_opacity_value").val(value);
     settings2.chatu8_fab_opacity = value;
-    if (settings2.chatu8_fab_theme !== "\u81EA\u5B9A\u4E49") {
-      settings2.chatu8_fab_theme = "\u81EA\u5B9A\u4E49";
-      if (settings2.fabThemes && settings2.fabThemes["\u81EA\u5B9A\u4E49"]) {
-        settings2.fabThemes["\u81EA\u5B9A\u4E49"].opacity = value;
-      }
-      $("#chatu8_fab_theme").val("\u81EA\u5B9A\u4E49");
-    }
     saveSettingsDebounced73();
     applyFabSettings();
   });
@@ -118119,6 +118573,9 @@ async function initUI({ check_update: check_update2 }) {
           updateGenerationModeHandlers();
           updateKeepAliveStatus();
           updateModeNavVisibility(settingsModal);
+          if (value === "sd") {
+            maybeAutoRefreshVenoStyles(settings2);
+          }
         }
         if (settingKey === "videoChannel") {
           updateModeNavVisibility(settingsModal);
@@ -118666,7 +119123,7 @@ function setUpdateStatus(text, cls) {
     el.className = `st-chatu8-update-status ${cls || ""}`.trim();
   }
 }
-var REINSTALL_GIT_URL = "https://github.com/damoshen123/st-chatu8.git";
+var REINSTALL_GIT_URL = "https://github.com/imaginaryfriend1208-gif/st-chatu8.git";
 function showReinstallGuide(reason) {
   const existing = document.getElementById("st-chatu8-reinstall-guide");
   if (existing) existing.remove();
@@ -118907,60 +119364,6 @@ if (typeof window !== "undefined" && typeof window.requestIdleCallback === "func
 }
 window.imagesid = "";
 window.xiancheng = true;
-async function checkForUpdates2() {
-  try {
-    const localManifestResponse = await fetch(`${extensionFolderPath}/manifest.json?t=${(/* @__PURE__ */ new Date()).getTime()}`, { cache: "no-cache" });
-    if (localManifestResponse.ok) {
-      const localManifest = await localManifestResponse.json();
-      const localVersion = localManifest.version;
-      window.chatu8LocalVersion = localVersion;
-    } else {
-      console.error("Failed to fetch local manifest for version check.");
-    }
-  } catch (error) {
-    console.error("Error fetching local manifest:", error);
-  }
-  const updateNotesElement = document.getElementById("ch-update-notes");
-  console.log("Checking for updates...", updateNotesElement);
-  try {
-    const remoteManifestUrl = `https://raw.githubusercontent.com/damoshen123/st-chatu8/master/manifest.json?t=${(/* @__PURE__ */ new Date()).getTime()}`;
-    const response = await fetch(remoteManifestUrl, { cache: "no-cache" });
-    if (!response.ok) {
-      console.error("Failed to fetch remote manifest for update check.");
-      if (updateNotesElement) {
-        updateNotesElement.textContent = "Unable to fetch latest updates. Try clicking the Check for Updates button.";
-      }
-      window.chatu8UpdateAvailable = false;
-      return;
-    }
-    const remoteManifest = await response.json();
-    const remoteVersion = remoteManifest.version;
-    window.chatu8RemoteVersion = remoteVersion;
-    if (updateNotesElement && remoteManifest.updata) {
-      updateNotesElement.textContent = remoteManifest.updata;
-      updateNotesElement.dispatchEvent(new CustomEvent("chatu8-changelog-update", {
-        detail: { rawText: remoteManifest.updata, currentVersion: window.chatu8LocalVersion }
-      }));
-    }
-    if (window.chatu8LocalVersion) {
-      if (remoteVersion.localeCompare(window.chatu8LocalVersion, void 0, { numeric: true, sensitivity: "base" }) > 0) {
-        console.log(`New version available: ${remoteVersion} (current: ${window.chatu8LocalVersion})`);
-        window.chatu8UpdateAvailable = true;
-      } else {
-        console.log("Extension is up to date.");
-        window.chatu8UpdateAvailable = false;
-      }
-    } else {
-      window.chatu8UpdateAvailable = false;
-    }
-  } catch (error) {
-    console.error("Error checking for updates:", error);
-    if (updateNotesElement) {
-      updateNotesElement.textContent = "Unable to fetch latest updates. Try clicking the Check for Updates button.";
-    }
-    window.chatu8UpdateAvailable = false;
-  }
-}
 main();
 function loadCSS(url) {
   const link = document.createElement("link");
@@ -119014,7 +119417,7 @@ async function main() {
   initializeASR();
   setTimeout(addNewElement, 2e3);
   setInterval(chenk, 4e3);
-  await checkForUpdates2();
+  await checkForUpdates();
 }
 function addNewElement() {
   const targetElement = document.querySelector("#option_toggle_AN");
